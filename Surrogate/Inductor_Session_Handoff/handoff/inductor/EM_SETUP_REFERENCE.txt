@@ -1,0 +1,409 @@
+The .cem EM setup format — .cem
+
+An EM setup is one electromagnetic run: which layout, which conductor of the stackup carries
+the signal, the frequency plan, the ports' reference impedances and the mesh. It is JSON; by
+convention it lives at <cell>/em/<name>.cem. `circuitrf em <file.cem>` runs it with no other
+argument and writes exactly what the GUI's Simulate writes: <workspace>/results/<Name>.sNp
+and <Name>_em.npy (`-o` moves the Touchstone only).
+
+This solves the layout topic's microstrip through-line, 1 to 10 GHz at 4 points, in about
+5 seconds on a laptop; |S11| comes back below -35 dB. It is a whole file:
+
+    {
+      "FormatVersion": 1,
+      "Name": "thru",
+      "LayoutRef": "thru/layout/thru.clay",
+      "SignalStackupLayerName": "Top Copper (1 oz)",
+      "Frequency": {
+        "StartExpr": "1", "StopExpr": "10", "NumPoints": 4,
+        "Mode": "PointCount", "Kind": "Linear",
+        "StartUnit": "GHz", "StopUnit": "GHz"
+      },
+      "DispersionCorrection": true,
+      "AnalysisKind": "Planar"
+    }
+
+    circuitrf check ws
+    circuitrf em    ws/thru/em/thru.cem
+
+Six things that are not obvious from the field list:
+
+  * LayoutRef names the geometry document: a .clay or a .c3d. It is relative to the
+    WORKSPACE folder (the one holding .cws), not to the .cem. The technology is the
+    geometry's own, resolved from its workspace; a .cem names none. A .c3d is solved by the
+    3D solvers only (Solver3D Palace or OpenEms), and its own embedded Setups are not read.
+  * SignalStackupLayerName is a STACKUP entry's Name ("Top Copper (1 oz)"), not a drawing
+    layer's ("Top Copper"). The technology's Stackup lists them.
+  * Frequency: StartExpr and StopExpr are expressions in StartUnit and StopUnit. Mode
+    PointCount uses NumPoints; Mode StepSize uses StepExpr in StepUnit.
+  * Port impedances: Port1Z0Real/Imag and Port2Z0Real/Imag cover two ports. For more, PortZ0s
+    is a flat [re, im, re, im, ...] list in port-number order, and wins where present.
+  * AnalysisKind: Planar is the full-wave planar solver; CrossSection is the 2-D per-unit-
+    length solve of a uniform line; omitted means Auto, which picks between them and says
+    which in the run's notes.
+  * DispersionCorrection: a new setup made in the GUI writes true, but a file that OMITS it
+    reads false. Write it. Every other omitted flag reads as the GUI's default.
+
+Every field the reader understands follows, with its default.
+
+CemFile
+  FormatVersion            integer                    1
+  Name                     string                     ""
+  LayoutRef                string                     ""
+  SignalStackupLayerName   string                     null
+  GroundStackupLayerName   string                     null
+  Frequency                CemFrequency               (a CemFrequency)
+  Port1Z0Real              number                     50
+  Port1Z0Imag              number                     0
+  Port2Z0Real              number                     50
+  Port2Z0Imag              number                     0
+  PortZ0s                  [number]                   null
+  PortKinds                [PlanarPortKind]           null
+  AnalysisLevelNames       [string]                   null
+  Mesh                     CemMesh                    (a CemMesh)
+  DispersionCorrection     bool                       false
+  AdaptiveSampling         bool?                      null
+  ResonanceSearch          bool?                      null
+  DirectVerticalKernel     bool?                      null
+  AcceleratedSolve         bool?                      null
+  ConductorThicknessCorrection bool?                      null
+  EdgePortReturn           PlanarEdgePortReturn?      null
+  RadiationPattern         bool?                      null
+  Deembed                  bool?                      null
+  DeembedOutsideCalibrationValidity bool?                      null
+  ReferenceInputPowerDbm   number?                    null
+  SnpOutputPathOverride    string                     null
+  AnalysisKind             EmAnalysisKind?            null
+  PlanarMesh               CemPlanarMesh              null
+  SolveRegion              CemSolveRegion             null
+  Solver3D                 Em3dSolverSpelling         null
+  Compare                  CemCompare                 null
+  OperatingTempC           number?                    null
+  AirBox                   CemAirBox                  null
+  RobustMeshing            bool?                      null
+  Palace                   CemPalace                  null
+  OpenEms                  CemOpenEms                 null
+  EMerge                   CemEmerge                  null
+  Problem3D                Em3dProblemType?           null
+  Terminals3D              [CemTerminal3D]            null
+  Ground3D                 string                     null
+  Ports3D                  [CemPort3D]                null
+  Eigenmode                CemEigenmode               null
+  Thermal                  CemThermal                 null
+  Sar                      CemSar                     null
+
+CemFrequency
+  StartExpr                string                     "1"
+  StopExpr                 string                     "20"
+  StepExpr                 string                     ""
+  NumPoints                integer?                   101
+  Mode                     FreqSpecMode               PointCount
+  Kind                     SweepKind                  Linear
+  StartUnit                string                     "GHz"
+  StopUnit                 string                     "GHz"
+  StepUnit                 string                     "GHz"
+
+CemMesh
+  MinCellsAcrossWidth      integer                    6
+  EdgeCells                integer                    3
+  EdgeFractionOfWidth      number                     0.03
+  EdgeGrowthRatio          number                     1.7
+  TruncationHeights        number                     20
+  TruncationTailCells      integer                    12
+
+CemPlanarMesh
+  Auto                     bool                       true
+  CellsPerWavelength       integer                    20
+  EdgeMesh                 bool                       true
+  EdgeCells                integer                    3
+  BoundaryCells            PlanarBoundaryCells?       null
+  MeshFrequencyHz          number?                    null
+  MinCellsAcrossConductor  integer?                   null
+  TransmissionLineMesh     bool?                      null
+  CurrentModel             PlanarCurrentModel?        null
+  DetailFloorDivisor       integer?                   null
+
+CemSolveRegion
+  XMinUm                   number                     0
+  YMinUm                   number                     0
+  XMaxUm                   number                     0
+  YMaxUm                   number                     0
+
+CemCompare
+  Solvers                  [string]                   null
+  Reference                string                     null
+
+CemAirBox
+  XMin                     CemAirBoxFace              null
+  XMax                     CemAirBoxFace              null
+  YMin                     CemAirBoxFace              null
+  YMax                     CemAirBoxFace              null
+  ZMin                     CemAirBoxFace              null
+  ZMax                     CemAirBoxFace              null
+
+CemPalace
+  Quality                  PalaceQuality?             null
+  MaxElementWavelengths    number?                    null
+  EdgeRefinement           number?                    null
+  Grading                  number?                    null
+  ElementOrder             integer?                   null
+  AdaptiveTol              number?                    null
+  AdaptiveMaxIterations    integer?                   null
+  SweepAdaptiveTol         number?                    null
+  SaveFieldsGHz            [number]                   null
+  LinearSolver             PalaceLinearSolver?        null
+
+CemOpenEms
+  CellsPerWavelength       number?                    null
+  GradingRatio             number?                    null
+  ThirdsRule               bool?                      null
+  MinCellUm                number?                    null
+  PmlCells                 integer?                   null
+  EndCriterionDb           number?                    null
+  MaxTimeSteps             integer?                   null
+  SaveFieldsGHz            [number]                   null
+  SaveH                    bool?                      null
+  Grid                     OpenEmsGridKind?           null
+  Axis                     OpenEmsGridAxis?           null
+  AxisOriginUm             [number]                   null
+  AzimuthLines             integer?                   null
+  MultiGridRadiiUm         [number]                   null
+  CellConstantMaterial     bool?                      null
+  GridLines                CemGridLines               null
+
+CemEmerge
+  Quality                  PalaceQuality?             null
+  MaxElementWavelengths    number?                    null
+  EdgeRefinement           number?                    null
+  ElementOrder             integer?                   null
+  AdaptiveSweep            bool?                      null
+  Tolerance                number?                    null
+  MaxSamples               integer?                   null
+  AdaptiveMesh             integer?                   null
+  SaveFieldsGHz            [number]                   null
+
+CemTerminal3D
+  Name                     string                     ""
+  Net                      string                     ""
+  Source                   string                     null
+  Objects                  [string]                   null
+
+CemPort3D
+  Port                     integer                    0
+  Kind                     Em3dPortKind?              null
+  Width                    number?                    null
+  Height                   number?                    null
+  OffsetUm                 number?                    null
+  Return                   string                     null
+
+CemEigenmode
+  Count                    integer?                   null
+  TargetGHz                number?                    null
+
+CemThermal
+  Sources                  [CemThermalSource]         null
+  Boundaries               [CemThermalBoundary]       null
+  Currents                 [CemThermalCurrent]        null
+  WireConvectionH          string                     null
+  WireAmbientC             string                     null
+  BondThermalResistance    string                     null
+  BondElectricalResistance string                     null
+  Sweep                    [CemThermalSweep]          null
+  Measures                 [string]                   null
+  Mesh                     CemThermalMesh             null
+  Balance                  CemThermalBalance          null
+  Submodel                 CemThermalSubmodel         null
+  Rth                      CemThermalRth              null
+  Zth                      CemThermalZth              null
+  Pulse                    CemThermalPulse            null
+
+CemSar
+  FrequenciesGHz           [number]                   null
+  MassesGrams              [number]                   null
+  Method                   SarMethod?                 null
+  Region                   [string]                   null
+  B1                       bool?                      null
+  B0Axis                   string                     null
+  B1Region                 [string]                   null
+  CrossCheck               bool?                      null
+  PerPortFields            bool?                      null
+
+CemAirBoxFace
+  PaddingUm                number?                    null
+  PaddingPercent           number?                    null
+  Boundary                 Em3dBoundaryKind?          null
+
+CemGridLines
+  File                     string                     null
+  Unit                     string                     null
+  X                        [number]                   null
+  Y                        [number]                   null
+  Z                        [number]                   null
+
+CemThermalSource
+  Name                     string                     ""
+  Power                    string                     ""
+
+CemThermalBoundary
+  Face                     string                     ""
+  Kind                     ThermalBoundaryKind        FixedT
+  TempC                    string                     null
+  H                        string                     null
+  AmbientC                 string                     null
+
+CemThermalCurrent
+  Port                     integer?                   null
+  Array                    string                     null
+  F0                       string                     null
+  Harmonics                [CemThermalHarmonic]       null
+  Dc                       string                     null
+  EnterFace                string                     null
+  LeaveFace                string                     null
+  FromCircuit              CemThermalFromCircuit      null
+
+CemThermalSweep
+  Var                      string                     ""
+  Start                    string                     ""
+  Stop                     string                     ""
+  Points                   integer                    1
+
+CemThermalMesh
+  Order                    integer?                   null
+  SizeFromSources          number?                    null
+  MinThroughThickness      integer?                   null
+  Grading                  number?                    null
+  Solver                   ThermalMeshSolver?         null
+  Check                    bool?                      null
+
+CemThermalBalance
+  SigmaOfT                 bool?                      null
+  KOfT                     bool?                      null
+  Tolerance                number?                    null
+  MaxIterations            integer?                   null
+  EquipotentialBelow       number?                    null
+
+CemThermalSubmodel
+  From                     string                     ""
+  Region                   string                     ""
+
+CemThermalRth
+  Sources                  [string]                   null
+  Stat                     ThermalRthStat?            null
+
+CemThermalZth
+  Sources                  [string]                   null
+  Probes                   [string]                   null
+  StartHz                  string                     null
+  StopHz                   string                     null
+  PerDecade                integer?                   null
+
+CemThermalPulse
+  PeakPower                string                     null
+  Period                   string                     ""
+  Duty                     string                     ""
+
+CemThermalHarmonic
+  N                        integer                    1
+  Amp                      string                     null
+  As                       ThermalAmplitude?          null
+
+CemThermalFromCircuit
+  Schematic                string                     ""
+  Analysis                 string                     null
+  Instance                 string                     null
+  Carry                    [string]                   null
+
+Em3dBoundaryKind   (one of)
+  Absorbing
+  Pec
+  Pmc
+  Symmetry
+
+Em3dPortKind   (one of)
+  Lumped
+  Wave
+
+Em3dProblemType   (one of)
+  Driven
+  Electrostatic
+  Magnetostatic
+  Eigenmode
+  Thermal
+
+Em3dSolverSpelling   (one of)
+  None
+  Palace
+  OpenEms
+  Emerge
+  Both
+  Compare
+
+EmAnalysisKind   (one of)
+  CrossSection
+  Planar
+  Auto
+
+FreqSpecMode   (one of)
+  StepSize
+  PointCount
+
+OpenEmsGridAxis   (one of)
+  X
+  Y
+  Z
+
+OpenEmsGridKind   (one of)
+  Cartesian
+  Cylindrical
+
+PalaceLinearSolver   (one of)
+  Iterative
+  Direct
+
+PalaceQuality   (one of)
+  Draft
+  Standard
+  Accurate
+
+PlanarBoundaryCells   (one of)
+  Staircase
+  Conformal
+
+PlanarCurrentModel   (one of)
+  None
+  TransmissionLine
+  Sheet
+
+PlanarEdgePortReturn   (one of)
+  SeriesGap
+  Ground
+
+PlanarPortKind   (one of)
+  Edge
+  InternalDeltaGap
+  Internal
+
+SarMethod   (one of)
+  Cube
+  Simple
+
+SweepKind   (one of)
+  Linear
+  Log
+
+ThermalAmplitude   (one of)
+  Peak
+  Rms
+
+ThermalBoundaryKind   (one of)
+  FixedT
+  Convection
+
+ThermalMeshSolver   (one of)
+  Direct
+  Iterative
+
+ThermalRthStat   (one of)
+  Avg
+  Max
+

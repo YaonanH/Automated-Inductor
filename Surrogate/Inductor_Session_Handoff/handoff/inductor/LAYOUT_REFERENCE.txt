@@ -1,0 +1,494 @@
+The .clay layout format — .clay
+
+A layout is a cell's physical artwork: shapes on drawing layers, instances of other cells,
+and the EM ports a .cem solves between. It is JSON, one file per cell, at
+<cell>/layout/<cell>.clay. `new cell <workspace> <name> --views layout` writes an empty one
+whose DbuPerMicron, DisplayUnit and SnapDbu come from the workspace's technology; start from
+that rather than a blank file.
+
+A 50 ohm microstrip through-line on the shipped pcb-2layer_RO4350B_20mil_1oz technology,
+10 mm long and 1.1 mm wide, with an EM port at each end. This is a whole file; `check`
+passes it, `render` draws it, and the em-setup topic's example solves it:
+
+    {
+      "FormatVersion": 1,
+      "DbuPerMicron": 1000,
+      "DisplayUnit": "Mm",
+      "SnapDbu": 10000,
+      "Shapes": [
+        { "$type": "Rect", "Layer": { "Layer": 1, "Datatype": 0 },
+          "X1": 0, "Y1": -550000, "X2": 10000000, "Y2": 550000 },
+        { "$type": "Label", "Layer": { "Layer": 1, "Datatype": 0 },
+          "X": 0, "Y": 0, "Text": "1", "Height": 400000,
+          "IsPort": true, "PortDirection": "R0" },
+        { "$type": "Label", "Layer": { "Layer": 1, "Datatype": 0 },
+          "X": 10000000, "Y": 0, "Text": "2", "Height": 400000,
+          "IsPort": true, "PortDirection": "R180" }
+      ],
+      "Instances": []
+    }
+
+    circuitrf check  ws/thru/layout/thru.clay
+    circuitrf render ws/thru/layout/thru.clay -o thru.svg
+
+Eight things that are not obvious from the field list:
+
+  * Every coordinate and size is an integer DBU. DbuPerMicron says what one is worth: at the
+    default 1000, one DBU is one nanometre, so 1.1 mm is 1100000. y is UP.
+  * A shape's Layer is the (Layer, Datatype) Key of a drawing layer in the technology, never
+    its name. `reference technology` explains the Key; the workspace's own .ctech lists them.
+  * "$type" picks the kind of shape and MUST be the first field of each shape. Written
+    anywhere else, the whole file is refused with "must specify a type discriminator".
+  * Poly, Curve and Path store their vertices as ONE flat list, x0, y0, x1, y1, ... A Poly's
+    Holes are further flat lists of the same kind.
+  * An EM port is a Label with IsPort true, placed ON the conductor's edge. Its Text is the
+    port number. PortDirection is the way current flows INTO the metal (R0 = +x, R90 = +y,
+    R180 = -x, R270 = -y); omitted, it is inferred from the geometry, and an ambiguous
+    inference is refused at run time rather than guessed.
+  * Net, Component and Pin on a shape are optional labels, and none of them changes what is
+    connected — copper is connected by touching. Net stamps a net NAME on the copper the shape
+    belongs to: `lvs` reads it as a name to match against the schematic's net of that name,
+    and reports it when the copper disagrees, but never obeys it. Component names the part a
+    shape belongs to: `lvs --recognize` gives a device it recognises in plain artwork the
+    Component its body shapes state, so it is matched to the schematic part of that name.
+    Pin names the pad of that part (an imported Gerber's %TO.P sets both); inside a cell it
+    marks the pad a LayoutPin of that name sits on. A placed cell's own pins are its
+    LayoutPins, not these fields.
+  * DisplayUnit and SnapDbu are editor conveniences. Nothing is computed from them.
+  * ImpedanceReview and ImpedanceAcceptances are the Impedance Analysis's review state: the
+    settings and scope last used, and the findings a designer accepted. Both are omitted when
+    unset, and `impedance` applies both. An acceptance's Key is
+    "<layer name>|<x>,<y>|<x>,<y>|<Kind>": the trace's two end points in whole um (the
+    start and end `impedance --json` reports for it, rounded), the lower one by x then y
+    first, and the finding's Kind. Moving the trace stops it matching. Reason is required.
+    For OutOfTolerance, WorstOhms is the trace's worst Z0 when it was accepted; a run that
+    finds it further from target counts the finding again.
+  * Review and ReviewAcceptances are the Layout Review's state (`review`). Review holds
+    Disabled, the check ids turned off, and Thresholds, keyed "<check>.<threshold>" with a
+    length in DBU or a plain number; only values that differ from the default are written, and
+    `review --list-checks` lists every check and threshold. A review acceptance's Key is
+    "<check>|<layer>/<datatype>|<minX>,<minY>,<maxX>,<maxY>": the check id, the finding's
+    layer and its marker's exact bounding box in DBU, as `review --json` reports them. Moving
+    the marked copper stops it matching. Reason is required.
+
+Every field the reader understands follows, with its default. Shapes are listed once per
+kind, each with the "$type" value that selects it.
+
+ClayFile
+  FormatVersion            integer                    1
+  DbuPerMicron             integer                    1000
+  DisplayUnit              LayoutUnit                 Um
+  SnapDbu                  integer                    0
+  AngleMode                AngleMode                  AnyAngle
+  TechRef                  string                     null
+  PCellOrigin              ClayPCellOrigin            null
+  SchematicPCellSnapshots  {string: {string: PCellValue}} null
+  PCellSnapshots           {string: ClayPCellSnapshot} null
+  GroundViaKeys            [string]                   null
+  Pins                     [LayoutPin]                null
+  DrcWaivers               [DrcWaiver]                null
+  LvsWaivers               [LvsWaiver]                null
+  ImpedanceReview          TraceImpedanceReview       null
+  ImpedanceAcceptances     [TraceImpedanceAcceptance] null
+  Review                   ReviewSettings             null
+  ReviewAcceptances        [ReviewAcceptance]         null
+  Rulers                   [RulerAnnotation]          null
+  ImageSource              ImageProvenance            null
+  Shapes                   [LayoutShape]              []
+  Instances                [LayoutInstance]           []
+
+ClayPCellOrigin
+  GeneratorId              string                     ""
+  Parameters               {string: PCellValue}       {}
+  ComputedParameters       [string]                   null
+  ComputedValues           {string: PCellValue}       null
+  UnreadParameters         [string]                   null
+
+PCellValue
+  Kind                     PCellValueKind             Real
+
+ClayPCellSnapshot
+  GeneratorId              string                     ""
+  Parameters               {string: PCellValue}       {}
+  TechIdentity             string                     null
+  SignalLayerNameOverride  string                     null
+  GroundLayerNameOverride  string                     null
+
+LayoutPin
+  Name                     string                     ""
+  X                        integer                    0
+  Y                        integer                    0
+  WidthDbu                 integer                    0
+  OutwardDeg               number                     0
+  Layer                    LayerKey                   LayerKey { Layer = 0, Datatype = 0 }
+
+DrcWaiver
+  Key                      string                     ""
+  Reason                   string                     ""
+  RuleName                 string                     ""
+
+LvsWaiver
+  Key                      string                     ""
+  Reason                   string                     ""
+  FindingText              string                     ""
+
+TraceImpedanceReview
+  TargetOhms               number                     50
+  TolerancePercent         number                     10
+  WarningPercent           number                     20
+  MaxFrequencyHz           number?                    null
+  ViaTransitionMicrons     number?                    null
+  Layers                   [string]                   null
+  Scope                    TraceImpedanceScope        null
+
+TraceImpedanceAcceptance
+  Key                      string                     ""
+  Kind                     TraceIssueKind             OutOfTolerance
+  Reason                   string                     ""
+  AcceptedUtc              DateTime                   01/01/0001 00:00:00
+  LayerName                string                     ""
+  Summary                  string                     ""
+  WorstOhms                number?                    null
+
+ReviewSettings
+  Disabled                 [string]                   null
+  Thresholds               {string: number}           null
+  Target                   ReviewTarget?              null
+  TargetOrDefault          ReviewTarget               Pcb
+
+ReviewAcceptance
+  Key                      string                     ""
+  CheckId                  string                     ""
+  Reason                   string                     ""
+  AcceptedUtc              DateTime                   01/01/0001 00:00:00
+  LayerName                string                     ""
+  Summary                  string                     ""
+
+RulerAnnotation
+  X1                       integer                    0
+  Y1                       integer                    0
+  X2                       integer                    0
+  Y2                       integer                    0
+  SizeMode                 RulerSizeMode              Fixed
+  TextSizePt               number                     11
+  TextHeightDbu            integer                    0
+  Style                    LabelFontStyle             Regular
+  Caption                  string                     null
+  TextX                    integer?                   null
+  TextY                    integer?                   null
+  TextHAlign               LabelHAlign?               null
+  TextVAlign               LabelVAlign?               null
+  ShowComponents           bool                       false
+  Decimals                 integer?                   null
+  NumberFormat             LayoutNumberFormat         General
+
+ImageProvenance
+  Picture                  string                     ""
+  OriginalName             string                     ""
+  Sha256                   string                     ""
+  PixelWidth               integer                    0
+  PixelHeight              integer                    0
+  ReductionFactor          number?                    null
+  Kind                     string                     ""
+  KindForced               bool?                      null
+  Scale                    string                     null
+  ScaleEvidence            string                     null
+  LayerMap                 {string: string}           null
+  Options                  {string: string}           {}
+  Version                  string                     ""
+  CreatedUtc               string                     ""
+
+LayoutShape
+  $type                    string (which kind)        Rect | Poly | RRect | Circle | Curve | Path | Via | Label | Bitmap
+  Layer                    LayerKey
+  Net                      string
+  Component                string
+  Pin                      string
+  Generated                string
+
+LayoutInstance
+  CellRef                  string                     ""
+  X                        integer                    0
+  Y                        integer                    0
+  Rot                      LayoutRotation             R0
+  RotDeg                   number?                    null
+  MirrorX                  bool                       false
+  Mag                      number                     1
+  Side                     PlacementSide              Top
+  Rows                     integer                    1
+  Cols                     integer                    1
+  PitchX                   integer                    0
+  PitchY                   integer                    0
+  SchematicId              string                     null
+  CellInterfaceHash        string                     null
+  RefDes                   string                     null
+  PartKind                 string                     null
+  OrientationLink          OrientationLink            null
+  LabelDx                  integer?                   null
+  LabelDy                  integer?                   null
+  LabelRotDeg              number?                    null
+  LabelHeight              integer?                   null
+  ShowRefDes               bool?                      null
+
+LayerKey
+  Layer                    integer                    0
+  Datatype                 integer                    0
+
+TraceImpedanceScope
+  Widths                   [TraceWidthSelector]       []
+  Regions                  [TraceScopeRegion]         []
+  Picks                    [TracePick]                []
+  Nets                     [string]                   []
+  WholeLayers              [string]                   null
+  HasSelectors             bool                       false
+  IsEmpty                  bool                       true
+
+RectShape   ($type: "Rect")
+  X1                       integer                    0
+  Y1                       integer                    0
+  X2                       integer                    0
+  Y2                       integer                    0
+  Layer                    LayerKey                   LayerKey { Layer = 0, Datatype = 0 }
+  Net                      string                     null
+  Component                string                     null
+  Pin                      string                     null
+  Generated                string                     null
+
+PolygonShape   ($type: "Poly")
+  Xy                       [integer]                  []
+  Holes                    [[integer]]                null
+  Layer                    LayerKey                   LayerKey { Layer = 0, Datatype = 0 }
+  Net                      string                     null
+  Component                string                     null
+  Pin                      string                     null
+  Generated                string                     null
+
+RoundedRectShape   ($type: "RRect")
+  X1                       integer                    0
+  Y1                       integer                    0
+  X2                       integer                    0
+  Y2                       integer                    0
+  CornerRadius             integer                    0
+  FlattenTolDbu            integer?                   null
+  Layer                    LayerKey                   LayerKey { Layer = 0, Datatype = 0 }
+  Net                      string                     null
+  Component                string                     null
+  Pin                      string                     null
+  Generated                string                     null
+
+CircleShape   ($type: "Circle")
+  Cx                       integer                    0
+  Cy                       integer                    0
+  R                        integer                    0
+  FlattenTolDbu            integer?                   null
+  Layer                    LayerKey                   LayerKey { Layer = 0, Datatype = 0 }
+  Net                      string                     null
+  Component                string                     null
+  Pin                      string                     null
+  Generated                string                     null
+
+CurveShape   ($type: "Curve")
+  Xy                       [integer]                  []
+  Edges                    [LayoutEdge]               null
+  FlattenTolDbu            integer?                   null
+  Holes                    [[integer]]                null
+  Layer                    LayerKey                   LayerKey { Layer = 0, Datatype = 0 }
+  Net                      string                     null
+  Component                string                     null
+  Pin                      string                     null
+  Generated                string                     null
+
+PathShape   ($type: "Path")
+  Xy                       [integer]                  []
+  Edges                    [LayoutEdge]               null
+  Width                    integer                    0
+  End                      PathEndStyle               Flush
+  FlattenTolDbu            integer?                   null
+  Layer                    LayerKey                   LayerKey { Layer = 0, Datatype = 0 }
+  Net                      string                     null
+  Component                string                     null
+  Pin                      string                     null
+  Generated                string                     null
+
+ViaShape   ($type: "Via")
+  X                        integer                    0
+  Y                        integer                    0
+  PadSize                  integer                    0
+  DrillSize                integer                    0
+  LandingLayer             LayerKey?                  null
+  Layer                    LayerKey                   LayerKey { Layer = 0, Datatype = 0 }
+  Net                      string                     null
+  Component                string                     null
+  Pin                      string                     null
+  Generated                string                     null
+
+LabelShape   ($type: "Label")
+  X                        integer                    0
+  Y                        integer                    0
+  Text                     string                     ""
+  Height                   integer                    0
+  Rotation                 LayoutRotation             R0
+  RotDeg                   number?                    null
+  IsPort                   bool                       false
+  PortDirection            LayoutRotation?            null
+  PortLayer                LayerKey?                  null
+  PortReference            LayoutPortReference?       null
+  PortKind                 PlanarPortKind?            null
+  PortReturn               LayoutPortReturn?          null
+  EmPort                   bool                       false
+  Style                    LabelFontStyle             Regular
+  Font                     LabelFont                  Stroke
+  StrokeWidth              integer?                   null
+  HAlign                   LabelHAlign?               null
+  VAlign                   LabelVAlign?               null
+  Layer                    LayerKey                   LayerKey { Layer = 0, Datatype = 0 }
+  Net                      string                     null
+  Component                string                     null
+  Pin                      string                     null
+  Generated                string                     null
+
+BitmapShape   ($type: "Bitmap")
+  ImagePathRef             string                     ""
+  X                        integer                    0
+  Y                        integer                    0
+  W                        integer                    0
+  H                        integer                    0
+  Opacity                  number                     1
+  Locked                   bool                       false
+  Layer                    LayerKey                   LayerKey { Layer = 0, Datatype = 0 }
+  Net                      string                     null
+  Component                string                     null
+  Pin                      string                     null
+  Generated                string                     null
+
+OrientationLink
+  SchematicDeg             integer                    0
+  SchematicMirror          bool                       false
+  LayoutDeg                number                     0
+  LayoutMirror             bool                       false
+
+TraceWidthSelector
+  LayerName                string
+  NominalMicrons           number
+  ToleranceMicrons         number
+
+TraceScopeRegion
+  Name                     string
+  Xy                       [integer]
+  LayerName                string
+  VertexCount              integer
+
+TracePick
+  LayerName                string
+  X                        integer
+  Y                        integer
+  Extent                   TracePickExtent
+
+LayoutEdge
+  Kind                     EdgeKind                   Line
+  Bulge                    number                     0
+  C1X                      integer                    0
+  C1Y                      integer                    0
+  C2X                      integer                    0
+  C2Y                      integer                    0
+
+LayoutPortReturn
+  X                        integer                    0
+  Y                        integer                    0
+
+AngleMode   (one of)
+  Manhattan
+  Deg45
+  AnyAngle
+
+EdgeKind   (one of)
+  Line
+  Arc
+  Cubic
+
+LabelFont   (one of)
+  Stroke
+  Sans
+
+LabelFontStyle   (one of)
+  Regular
+  Bold
+  Italic
+  Condensed
+
+LabelHAlign   (one of)
+  Left
+  Center
+  Right
+
+LabelVAlign   (one of)
+  Baseline
+  Top
+  Middle
+  Bottom
+
+LayoutNumberFormat   (one of)
+  General
+  Fixed
+  Exponential
+  ExponentialLower
+
+LayoutPortReference   (one of)
+  CoplanarGround
+  SecondConductor
+
+LayoutRotation   (one of)
+  R0
+  R90
+  R180
+  R270
+
+LayoutUnit   (one of)
+  Nm
+  Um
+  Mm
+  Mil
+  Inch
+
+PCellValueKind   (one of)
+  Real
+  Int
+  Bool
+  String
+
+PathEndStyle   (one of)
+  Flush
+  Round
+  Square
+  Extended
+
+PlacementSide   (one of)
+  Top
+  Bottom
+
+PlanarPortKind   (one of)
+  Edge
+  InternalDeltaGap
+  Internal
+
+ReviewTarget   (one of)
+  Pcb
+  Mmic
+
+RulerSizeMode   (one of)
+  Fixed
+  Scaled
+
+TraceIssueKind   (one of)
+  OutOfTolerance
+  ReturnBroken
+  PartialReference
+  ReferenceStep
+  NoReference
+  Unsolved
+  PadShunt
+
+TracePickExtent   (one of)
+  Trace
+  Connected
+

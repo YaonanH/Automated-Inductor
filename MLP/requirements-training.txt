@@ -1,0 +1,4 @@
+-r requirements.txt
+tensorflow==2.4.1
+numpy~=1.19.2
+protobuf>=3.9.2,<4

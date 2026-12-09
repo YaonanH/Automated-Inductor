@@ -1,0 +1,55 @@
+{
+  "circuitrf": {
+    "version": "1.6.0",
+    "verb": "solver list"
+  },
+  "input": {},
+  "status": "ok",
+  "exitCode": 0,
+  "outputs": [
+    {
+      "kind": "solver",
+      "path": "C:\\Users\\14765\\AppData\\Local\\circuitRF\\solvers\\openems\\0.37.0\\openEMS\\openEMS.exe"
+    }
+  ],
+  "diagnostics": [],
+  "result": {
+    "solvers": [
+      {
+        "tool": "palace",
+        "name": "Palace",
+        "state": "not found",
+        "summary": "Not found: nothing named palace installed by circuitRF, on PATH, in the default directories, in a Spack installation or in a conda environment.",
+        "capabilities": [],
+        "install": "circuitrf solver install palace"
+      },
+      {
+        "tool": "gmsh",
+        "name": "Gmsh",
+        "state": "not found",
+        "summary": "Not found: nothing named gmsh installed by circuitRF, on PATH, in the default directories, in a Spack installation or in a conda environment.",
+        "capabilities": [],
+        "install": "circuitrf solver install gmsh"
+      },
+      {
+        "tool": "openems",
+        "name": "openEMS",
+        "state": "installed by circuitRF",
+        "summary": "Installed by circuitRF, C:\\Users\\14765\\AppData\\Local\\circuitRF\\solvers\\openems\\0.37.0\\openEMS\\openEMS.exe, 0.37.0 (v0.37.0, CSXCAD v0.7.0), tested.",
+        "path": "C:\\Users\\14765\\AppData\\Local\\circuitRF\\solvers\\openems\\0.37.0\\openEMS\\openEMS.exe",
+        "version": "v0.37.0",
+        "route": "installed",
+        "validated": true,
+        "capabilities": []
+      },
+      {
+        "tool": "emerge",
+        "name": "EMerge",
+        "state": "not found",
+        "summary": "Not found: circuitRF has not installed EMerge here, and neither Settings nor CIRCUITRF_EMERGE names one. circuitRF does not take a Python from PATH; name an environment with EMerge in it here to use your own.",
+        "capabilities": [],
+        "install": "circuitrf solver install emerge"
+      }
+    ]
+  }
+}

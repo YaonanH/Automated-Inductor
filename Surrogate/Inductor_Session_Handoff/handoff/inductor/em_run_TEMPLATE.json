@@ -1,0 +1,6 @@
+{
+  "analysis": "em",
+  "path": "Inductor/em/Inductor.cem",
+  "workspace": ".cws",
+  "output": "results/inductor/nominal.s2p"
+}

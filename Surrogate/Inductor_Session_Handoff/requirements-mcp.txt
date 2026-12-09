@@ -1,0 +1,2 @@
+# Keep the ClientSession API on the SDK's supported v1 maintenance line.
+mcp>=1.30,<2

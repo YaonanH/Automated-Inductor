@@ -1,0 +1,334 @@
+{
+  "handoff_date_local": "2026-11-20",
+  "timezone": "Europe/Amsterdam",
+  "workspace_root": "C:\\Users\\14765\\Documents\\VScode\\AI_Assisted_RFIC_Design\\Automated-TL",
+  "start_document": "handoff/inductor/README.md",
+  "next_session_prompt": "handoff/inductor/START_NEXT_SESSION.md",
+  "python_relative": ".venv/Scripts/python.exe",
+  "connection": {
+    "transport": "stdio",
+    "client": "automation/circuitrf_mcp.py",
+    "launcher_discovery": "circuitrf serve --root <root> --print-config",
+    "api_key_required": false,
+    "http_server_required": false,
+    "host_config_snapshot": ".mcp.json",
+    "discovery": {
+      "timestamp_utc": "2026-11-20T07:46:00.901764+00:00",
+      "workspace": "C:\\Users\\14765\\Documents\\VScode\\AI_Assisted_RFIC_Design\\Automated-TL",
+      "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+      "python_executable": "C:\\Users\\14765\\Documents\\VScode\\AI_Assisted_RFIC_Design\\Automated-TL\\.venv\\Scripts\\python.exe",
+      "connected": true,
+      "tool_names": [
+        "run",
+        "check",
+        "explain",
+        "create",
+        "import",
+        "convert",
+        "render",
+        "netlist",
+        "plot",
+        "find",
+        "lvs",
+        "recognize",
+        "impedance",
+        "review",
+        "read",
+        "model",
+        "history",
+        "solver",
+        "reference",
+        "batch"
+      ],
+      "output_directory": "C:\\Users\\14765\\Documents\\VScode\\AI_Assisted_RFIC_Design\\Automated-TL\\automation\\reports\\inductor_handoff",
+      "documentation_failures": [],
+      "simulations_started": 0
+    }
+  },
+  "state": {
+    "inductor_design_created": false,
+    "inductor_dataset_created": false,
+    "inductor_mlp_trained": false,
+    "virtuoso_integration_implemented": false,
+    "completed_line_reference_method": "quasi-static cross-section EM",
+    "cpwg_3d_run": "user-cancelled during excitation 1 on 2026-11-19; no completed S-parameters; do not restart",
+    "cpwg_native_status_json_is_stale": true,
+    "cpwg_3d_export_metal": "PEC; no conductor loss",
+    "installed_external_solver": "openEMS 0.37.0 / CSXCAD 0.7.0",
+    "historical_training_batch_size_rows": 2048,
+    "historical_batch_size_was_tuned": false
+  },
+  "datasets": [
+    {
+      "path": "datasets/tl_em/dataset.npz",
+      "designs": 512,
+      "train": 410,
+      "validation": 51,
+      "test": 51
+    },
+    {
+      "path": "datasets/tl_em_wlh/dataset.npz",
+      "designs": 2048,
+      "train": 1638,
+      "validation": 205,
+      "test": 205
+    },
+    {
+      "path": "datasets/cpwg_continuous_ground/dataset.npz",
+      "designs": 352,
+      "train": 256,
+      "validation": 32,
+      "test": 64
+    }
+  ],
+  "next_steps": [
+    "Inspect SPIRAL and available technology; resolve target platform, band and termination",
+    "Create separate nominal inductor; validate geometry, ports, method, losses and pilot mesh/runtime",
+    "Freeze design-space plan and whole-design splits; cache EM cases with provenance",
+    "Adapt MLP geometry features/outputs; train independent baseline; validation-only tuning",
+    "Compare matched schematic/coarse EM/MLP to refined reference and benchmark loading/latency/throughput"
+  ],
+  "existing_artifact_hashes": {
+    ".cws": {
+      "sha256": "50a3474423711136f3e85efcf12c6baa2619c8becd142a5d8cee1afff12bab04",
+      "bytes": 264
+    },
+    ".mcp.json": {
+      "sha256": "910f7a1b1c35b988dcbb3bc94acd281e609f309735e00db43ea656226133a491",
+      "bytes": 295
+    },
+    ".gitignore": {
+      "sha256": "ddfe03093a86074055d1f841aebb8f3911e37aa561c425534bd1d89c5e2710e7",
+      "bytes": 1736
+    },
+    "automation/circuitrf_mcp.py": {
+      "sha256": "e5bfb296a705b1d09158c5299d066656ec971929aa3880b57583c81c763ff49e",
+      "bytes": 6279
+    },
+    "automation/train_mlp.py": {
+      "sha256": "20f48715eb09a2b147a18a8c9e35cad00035fc96cf247784310de8cb453e2b3f",
+      "bytes": 17391
+    },
+    "automation/train_mlp_height.py": {
+      "sha256": "fffef0833de36b2c4c8c497e0580b5380697f3f5610e5a6270b2b58527ca050c",
+      "bytes": 11406
+    },
+    "automation/train_cpwg_transfer.py": {
+      "sha256": "cba73346f7ca7b7a719949e2368974a1e82078e4f8f5dc7ad148c066545d933b",
+      "bytes": 12089
+    },
+    "automation/run_cpwg_fullwave.py": {
+      "sha256": "5c02697b19bbb49effdd006c2749bbff5b046580831d2bde6c72f5c41bf9f556",
+      "bytes": 4928
+    },
+    "automation/report_cpwg_fullwave.py": {
+      "sha256": "35c86e3b68c1144e2ec9ec8c9049d13defba161ef839b5662302408bc70e3687",
+      "bytes": 9028
+    },
+    "pcell-kit/cpwg.py": {
+      "sha256": "7afa6b6e6e3c2d3b6dd64d71a472a9a1413d84b3f532e59b617be1f5c3cd46da",
+      "bytes": 5561
+    },
+    "TL/layout/TL.clay": {
+      "sha256": "df6fa6526bc6797fe310b1b695c719febe48717b6f708b424d0525b25ba1be8b",
+      "bytes": 25034
+    },
+    "CPWG_PCell/layout/CPWG_PCell.clay": {
+      "sha256": "250be3786c6bc43ddcec2184c8fa5e310069d155f89bfc6403f3c02cbe856f2e",
+      "bytes": 755
+    },
+    "CPWG_PCell/em/CPWG_PCell_openems_3d.cem": {
+      "sha256": "282870eca70986e394cb76c23a4ffbf27cfa2eb8e4d559c3d15a8fffc0398ee5",
+      "bytes": 971
+    },
+    "tech/pcb-2layer_RO4350B_20mil_1oz.ctech": {
+      "sha256": "774f8522783759d482bb23e7ace8aa6d1134846bf1524b65eb5c2a255f350e67",
+      "bytes": 13504
+    },
+    "datasets/tl_em/dataset.npz": {
+      "sha256": "7df1b880d6afa3448232124ead5bc004648ffb04a1be6fe3574b742cd911fd0a",
+      "bytes": 14083458
+    },
+    "datasets/tl_em_wlh/dataset.npz": {
+      "sha256": "36313a75c8e4f1c90a5cef42bfa66c760ca4049cdafc03fdc2ecda166ecca31a",
+      "bytes": 56556518
+    },
+    "datasets/cpwg_continuous_ground/dataset.npz": {
+      "sha256": "e6c65f6b21c3c75e99c5e6c1b37cc7190b6487f47e5317dd937ba22d16648556",
+      "bytes": 23296665
+    },
+    "results/mlp_comparison/mlp.pt": {
+      "sha256": "009061e324034dd01ae8ec50eda969dade0532b5e35db72f62578ac12cb1af19",
+      "bytes": 151509
+    },
+    "results/mlp_height_comparison/mlp.pt": {
+      "sha256": "ce6165b01a6ad8e8ff74868708085f24d5846f5cbec226f9b93d6cea337d7d54",
+      "bytes": 173077
+    },
+    "results/cpwg_transfer/experiment.json": {
+      "sha256": "6160e61db6c43e02d74e3badaf4e131516b29f6345032e8223d30dd3d32cce1e",
+      "bytes": 1195
+    },
+    "results/cpwg_transfer/independent/n0032/seed20261116/mlp.pt": {
+      "sha256": "b16bb947ae88a301a632ff54251c2ab5445933b064a8888934574263ffecb3e8",
+      "bytes": 146901
+    },
+    "results/cpwg_transfer/independent/n0032/seed20261117/mlp.pt": {
+      "sha256": "8aa0e469bf5dd0ff4667d961e0a142c868d29dfcda64cf405b15dd19018c3ee1",
+      "bytes": 146901
+    },
+    "results/cpwg_transfer/independent/n0032/seed20261118/mlp.pt": {
+      "sha256": "8c1d8443e9696adbb2dc1e059d9e181f18de6c8612a9da98247f4d9766fd8e90",
+      "bytes": 146901
+    },
+    "results/cpwg_transfer/independent/n0032/seed20261119/mlp.pt": {
+      "sha256": "d04a2cf6dcced1e4de057591122a9bd6e262d6f2bacb589890712604ddf5e64a",
+      "bytes": 146901
+    },
+    "results/cpwg_transfer/independent/n0032/seed20261120/mlp.pt": {
+      "sha256": "1c53fda74177408e2ba2eae804e3de7132a95b46f5f50b3a83cd71862ccadac5",
+      "bytes": 146901
+    },
+    "results/cpwg_transfer/independent/n0064/seed20261116/mlp.pt": {
+      "sha256": "aee4736e8fdc3f104ba3fcac8b381163a6a39c6054d7155b70316631315c4d43",
+      "bytes": 147349
+    },
+    "results/cpwg_transfer/independent/n0064/seed20261117/mlp.pt": {
+      "sha256": "0105702748b847ffcdb68802bc6e679eec7d231f3156668cd2e6d2e0f04d7366",
+      "bytes": 147349
+    },
+    "results/cpwg_transfer/independent/n0064/seed20261118/mlp.pt": {
+      "sha256": "54824db748a9bf0034bd6bca4da9559d2d65ed46054215402375ad283fe8ca22",
+      "bytes": 147349
+    },
+    "results/cpwg_transfer/independent/n0064/seed20261119/mlp.pt": {
+      "sha256": "735a6c300f8908d66c481d8c8202cd5bd78563959437f6703623bd5ded7ed6ab",
+      "bytes": 147349
+    },
+    "results/cpwg_transfer/independent/n0064/seed20261120/mlp.pt": {
+      "sha256": "a8e28e2ef9d4a78ee4b4e8f18329cc330ce43205efe39dfe928505b04ba5f942",
+      "bytes": 147349
+    },
+    "results/cpwg_transfer/independent/n0128/seed20261116/mlp.pt": {
+      "sha256": "24e2927ee1f0568e401421d02c64882915e3a7479ecaa5ff2e289e4b6b0efe53",
+      "bytes": 148309
+    },
+    "results/cpwg_transfer/independent/n0128/seed20261117/mlp.pt": {
+      "sha256": "cc7c223be29046c251705e1119714ba48544489547e249502be1bf463eacf495",
+      "bytes": 148309
+    },
+    "results/cpwg_transfer/independent/n0128/seed20261118/mlp.pt": {
+      "sha256": "ba7549277722337d86ec4043b2a0bf7a8bbaf95415271ed7041076fce753c05d",
+      "bytes": 148309
+    },
+    "results/cpwg_transfer/independent/n0128/seed20261119/mlp.pt": {
+      "sha256": "34be56797f9e652c18244ce34ef14a3b16d42bc008b5da497769a6e83dc9baec",
+      "bytes": 148309
+    },
+    "results/cpwg_transfer/independent/n0128/seed20261120/mlp.pt": {
+      "sha256": "0d866e6fccf74a07022dd90bec39d3261fb7a8ae2c3ee009ad77f67103b4e117",
+      "bytes": 148309
+    },
+    "results/cpwg_transfer/independent/n0256/seed20261116/mlp.pt": {
+      "sha256": "522730459a01264cad50c37355552b2e33c6ec88f09f311443e5963599f7fc3b",
+      "bytes": 150357
+    },
+    "results/cpwg_transfer/independent/n0256/seed20261117/mlp.pt": {
+      "sha256": "d1765d9ffdf2a2258ab6a94975e91e76b68cd3b042061acbd8062ee9c4ad9300",
+      "bytes": 150357
+    },
+    "results/cpwg_transfer/independent/n0256/seed20261118/mlp.pt": {
+      "sha256": "152cfce1b210eb5e88cc1802e12296349f2e65b31bb53611a5659dc69a65769d",
+      "bytes": 150357
+    },
+    "results/cpwg_transfer/independent/n0256/seed20261119/mlp.pt": {
+      "sha256": "fa150372050b9dbc7ac6282eaf2cf7b363b58703e01097ec48a564b113ea64c8",
+      "bytes": 150357
+    },
+    "results/cpwg_transfer/independent/n0256/seed20261120/mlp.pt": {
+      "sha256": "c30a86f2cd9536c2282b381624e71b18685ed7d1f00ea7e59bfec2137629d3df",
+      "bytes": 150357
+    },
+    "results/cpwg_transfer/transfer/n0032/seed20261116/mlp.pt": {
+      "sha256": "b8b94ce7c7bfd283152b3431a189dca7856d61a7305b8da62271074c23a2c0c5",
+      "bytes": 146901
+    },
+    "results/cpwg_transfer/transfer/n0032/seed20261117/mlp.pt": {
+      "sha256": "38a1e9b607ff752cbc9cd299ed85fb4a72af28b647e0b1f856beb99fe8dfcbe6",
+      "bytes": 146901
+    },
+    "results/cpwg_transfer/transfer/n0032/seed20261118/mlp.pt": {
+      "sha256": "baf2f19a0e5eadc755d1a58a95952c7f4d369e27c9ada1cf7a4ed3d1130bc5ff",
+      "bytes": 146901
+    },
+    "results/cpwg_transfer/transfer/n0032/seed20261119/mlp.pt": {
+      "sha256": "69159a45002221a76598b0011bb81c0ddd0c8a4ca3a554d04c05f4a1efd36315",
+      "bytes": 146901
+    },
+    "results/cpwg_transfer/transfer/n0032/seed20261120/mlp.pt": {
+      "sha256": "75eeadc0dc114606645e299830476a02e93df20acbc44fcfc5076db130d3f927",
+      "bytes": 146901
+    },
+    "results/cpwg_transfer/transfer/n0064/seed20261116/mlp.pt": {
+      "sha256": "e1419877c0aebca71ed18edfc3966ecaab60194f7863baf11753e71b09638446",
+      "bytes": 147349
+    },
+    "results/cpwg_transfer/transfer/n0064/seed20261117/mlp.pt": {
+      "sha256": "90b294b3a20cd8756c83f98673330325340dd0c6dc8fe4825227a1959034bc16",
+      "bytes": 147349
+    },
+    "results/cpwg_transfer/transfer/n0064/seed20261118/mlp.pt": {
+      "sha256": "426b4a443d10c201f2e48cc03260a810c3ca0fb0dd523de2135b4b4f7d706281",
+      "bytes": 147349
+    },
+    "results/cpwg_transfer/transfer/n0064/seed20261119/mlp.pt": {
+      "sha256": "484c25d998da8de9921ce1a2d6903d1df5061819b3eac0a08261c3dda93dea6f",
+      "bytes": 147349
+    },
+    "results/cpwg_transfer/transfer/n0064/seed20261120/mlp.pt": {
+      "sha256": "3c086eedf8a68c5041bdab5f8ef11ad47459086c0252914dfd4b2fe0de5ad208",
+      "bytes": 147349
+    },
+    "results/cpwg_transfer/transfer/n0128/seed20261116/mlp.pt": {
+      "sha256": "cbfdc8e2356047cbd11daac15191c82f7b020a5e4441c2bce2aabf05deedd0bf",
+      "bytes": 148309
+    },
+    "results/cpwg_transfer/transfer/n0128/seed20261117/mlp.pt": {
+      "sha256": "e21f6e0ae1fccb65be340d32509eb767b3e779b2082efb5fa694e719e53f8687",
+      "bytes": 148309
+    },
+    "results/cpwg_transfer/transfer/n0128/seed20261118/mlp.pt": {
+      "sha256": "3d09d23b867da53b26080ef3b43cd768647354d32be96255d7aaba9f0e34fd44",
+      "bytes": 148309
+    },
+    "results/cpwg_transfer/transfer/n0128/seed20261119/mlp.pt": {
+      "sha256": "8bb01c9f5b2f26cf4927c0c4c70f70d8aaf83941e1f08f41b19fca1f3a3cea8d",
+      "bytes": 148309
+    },
+    "results/cpwg_transfer/transfer/n0128/seed20261120/mlp.pt": {
+      "sha256": "fd8f6f2dc980669ae7b6f66e34b1a9060d9e642e56394e24c6c852db8419ff31",
+      "bytes": 148309
+    },
+    "results/cpwg_transfer/transfer/n0256/seed20261116/mlp.pt": {
+      "sha256": "5bb6a45f57ff37e45bf24f58e11bc1c0154d153bf2ed5555363f6569e4690b53",
+      "bytes": 150357
+    },
+    "results/cpwg_transfer/transfer/n0256/seed20261117/mlp.pt": {
+      "sha256": "b271af142fc15ffbdd3c3df09012ac0444f0a203f34db1e66badf21e435d6cd3",
+      "bytes": 150357
+    },
+    "results/cpwg_transfer/transfer/n0256/seed20261118/mlp.pt": {
+      "sha256": "9acfdb4097cd9984b57d59c27b74b2a3ee392332ffa623994c6a5915fcb40b5a",
+      "bytes": 150357
+    },
+    "results/cpwg_transfer/transfer/n0256/seed20261119/mlp.pt": {
+      "sha256": "9feaaff7cfdf5b0cc791b05ae578e1c9b661dd67a8adfef2220077033097f7fb",
+      "bytes": 150357
+    },
+    "results/cpwg_transfer/transfer/n0256/seed20261120/mlp.pt": {
+      "sha256": "fb860a0910caff079386675e18889360204b23334457e52444bae994ece3e1a4",
+      "bytes": 150357
+    }
+  },
+  "portable_archive_scope": "Handoff documents, MCP references, discovery helper and MCP client only; not datasets, weights, virtualenv or solvers"
+}

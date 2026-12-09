@@ -1,0 +1,901 @@
+{
+  "source": "Installed circuitRF MCP tools/list, read-only discovery",
+  "timestamp_utc": "2026-11-20T07:46:00.901764+00:00",
+  "tools": [
+    {
+      "name": "run",
+      "description": "Run one analysis on a netlist or an EM setup and return its result document. Every run returns result.shape \u2014 the groups, cubes, units and axis extents it produced. sparam, dc, hb, em and fields return the values inline as well; env returns all but its waveforms and spectrum; lp and lpp return their one-row-per-grid-point summary instead, and hand over the cubes when asked with all, only or group. Narrow a large result with at, range or result=summary rather than receiving it whole. A 3D em setup's Problem3D decides what comes back: Driven an S-matrix, Electrostatic/Magnetostatic a C or L matrix, Eigenmode the modes (f, Q, Participation) and no Touchstone, Thermal temperatures. optimize runs the design's tune, goal and optimize lines and returns result.optimize \u2014 the best values as the text to write into the file, each goal's margin. With showIterations it also returns each iteration and sends a progress notification per iteration. montecarlo and yield run the tolerances on the tune lines (and a kit's statistics) and return result.yield \u2014 the yield with its interval, each goal's yield and worst trial, the spread of every margin and measurement; trial=<n> re-runs one trial. corners evaluates every enabled corner and returns result.corners \u2014 a corner \u00d7 goal margin table and each goal's worst corner; generate returns the corner lines a cross product makes. center moves the opt=1 nominals to maximize yield and returns result.center \u2014 the centred values as text, the yield vs iteration, and the start and centred yields verified on the same fresh trials. doe runs a design of experiments over the opt=1 ranges (or the tolerances) and returns result.doe \u2014 each response's effects, which are active, and what each is confounded with; optimum adds the fitted model's best point and its confirming simulation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "analysis": {
+            "type": "string",
+            "enum": [
+              "sparam",
+              "dc",
+              "hb",
+              "env",
+              "lp",
+              "lpp",
+              "fields",
+              "optimize",
+              "montecarlo",
+              "yield",
+              "corners",
+              "center",
+              "doe",
+              "em"
+            ],
+            "description": "Which analysis to run. sparam: S-parameters. -o writes a Touchstone (.s1p \u2026 .s99p) or the cubes (.npy, .mat, .txt); an extension naming neither is refused. dc: DC operating point. hb: Harmonic balance. Runs the parametric sweep when one wraps it. env: Circuit envelope: the circuit driven by its MOD_Source's LTE, NR, CW or I/Q signal. Every labeled net records its voltage (V, and VSD in dBV/Hz); every IProbe its delivered power, on a branch axis: ACLR (channel power, ACPR1/ACPR2 per carrier), PSD, AM-AM/AM-PM, IMD for two carriers, Pavg_dBm, Gt_dB, DE_pct, NMSE_dB and PAPR_dB; Pin_avg_dBm and Pdc_W are scalars. The time waveforms (V, I) and spectra are in the shape and in -o's file; ask for them with all, only or group. Runs the parametric sweep when one wraps it. Minutes, not seconds: 200 us of an NR 20 MHz signal is about a minute on 10 cores. lp: Loadpull over the directive's Gamma grid. The default result is one row per grid point plus the shape; ask for the cubes with all, only or group. lpp: Loadpull pursuit: searches for the MXP and MXE terminations. Returns the optima and the result's shape; ask for the cubes with all, only or group. fields: An S-parameter block's per-port fields (kept beside its .sNp by a 3D run with Sar.PerPortFields) recombined with the waves this circuit delivers to its ports: SAR, B1\u00b1 and their scalars at one frequency, per watt at the drive port. Starts no EM run, so a capacitor changed with set re-runs in seconds. Every enabled fields analysis unless analysis names one. optimize: Optimization. These arguments override the file's optimize line for this run only; nothing is written to the design's values. Exit 0: every goal met. Exit 3: it ran and a goal is unmet \u2014 result.optimize.goals says which, by how much and where. Exit 2: no evaluation converged. montecarlo: Monte Carlo: the spread alone, scoring every enabled goal. Exit 0 unless it could not run; exit 2: no trial evaluated. A progress notification per batch. yield: Yield against the yield specs, with its Clopper-Pearson interval. Exit 3: below target \u2014 result.yield.goals says which goal and its worst trial. A progress notification per batch. corners: Corner analysis: the design at every enabled corner (kit corner selections, temp, values; a statistical corner replays its trial). Exit 0: every goal met at every corner. Exit 3: a goal fails at a corner \u2014 result.corners.worst names the corner per goal. Exit 2: no corner evaluated. center: Design centering (yield optimization): every candidate is scored on the same common trials; the start and the best point are then verified on fresh trials, each with its interval. Exit 0: done (and the verified yield met target). Exit 3: the verified yield is below target. Exit 2: no candidate evaluated. A progress notification per iteration. doe: Design of experiments: which factors matter and how they interact. Each response's effects on coded -1/+1 factors, active when beyond Lenth's margin; a fractional or Plackett-Burman design lists what every effect is confounded with (result.doe.responses[].effects[].aliases). Screen with design=pb first, then design=ccf on the few active factors. Exit 0 unless it could not run; exit 2: no run evaluated. Writes nothing to the design. em: Electromagnetic extraction of the layout the .cem names, a .c3d's embedded setup, or one component's drawn part. Writes a Touchstone and a .npy; a 3D setup run with several solvers writes each one's and a comparison .npy; a static, eigenmode or thermal setup writes the .npy only. result.scratch says where the run made its temporary files (the Scratch folder Settings \u25b8 Solvers names, or the system temp folder) and whether that folder exists, refused run or not."
+          },
+          "path": {
+            "type": "string",
+            "description": "The .cnl to run."
+          },
+          "set": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Override a global variable, as name=expr. Applied before elaboration."
+          },
+          "output": {
+            "type": "string",
+            "description": "Where the result file is written. The extension picks the format."
+          },
+          "only": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Narrow the result to these cube names."
+          },
+          "group": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Narrow the result to these group names."
+          },
+          "at": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Pick one point per axis, as axis=value with the axis's own unit (freq=2GHz). Nearest grid point unless interp is set; the result says which point it returned."
+          },
+          "range": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Keep a band of an axis, as axis=lo:hi with units (freq=1GHz:3GHz)."
+          },
+          "interp": {
+            "type": "boolean",
+            "description": "Make every 'at' interpolate between the bracketing grid points instead of snapping to the nearest. Returns a number the run did not compute, which is why it is never the default."
+          },
+          "result": {
+            "type": "string",
+            "description": "full (default: the values) or summary (the shape, units and extents, and no values). The shape comes back either way."
+          },
+          "freq": {
+            "type": "string",
+            "description": "Frequency sweep as start:stop:step (1GHz, 100MHz, 1e9)."
+          },
+          "maxIter": {
+            "type": "integer",
+            "description": "Override the iteration cap."
+          },
+          "dcSteps": {
+            "type": "integer",
+            "description": "Override the DC bias ramp step count."
+          },
+          "gmin": {
+            "type": "number",
+            "description": "Override the conductance floor."
+          },
+          "name": {
+            "type": "string",
+            "description": "Which declared analysis to run. An inner analysis is promoted to the sweep that wraps it."
+          },
+          "all": {
+            "type": "boolean",
+            "description": "Return every cube instead of the per-grid-point summary."
+          },
+          "maxharm": {
+            "type": "integer",
+            "description": "Override MaxHarm."
+          },
+          "maxmix": {
+            "type": "integer",
+            "description": "Override MaxMixOrder (multi-tone)."
+          },
+          "tol": {
+            "type": "number",
+            "description": "Override the convergence tolerance."
+          },
+          "stop": {
+            "type": "string",
+            "description": "Simulated time, s (200e-6)."
+          },
+          "step": {
+            "type": "string",
+            "description": "Envelope step, s, or auto: the signal's sample rate times the accuracy."
+          },
+          "accuracy": {
+            "type": "string",
+            "description": "draft (1x the signal rate), standard (4x) or fine (8x)."
+          },
+          "envelope": {
+            "type": "string",
+            "description": "auto, single or lattice: whether widely spaced carriers get their own fundamental."
+          },
+          "segments": {
+            "type": "string",
+            "description": "Parallel-in-time segments: auto (one per core) or a count; 1 runs sequentially."
+          },
+          "warmup": {
+            "type": "string",
+            "description": "Warm-up before each segment, s, or auto."
+          },
+          "probes": {
+            "type": "string",
+            "description": "Deprecated: nodes, separated by commas, whose voltages are recorded beside the labeled nets'."
+          },
+          "pin": {
+            "type": "string",
+            "description": "Override the drive ladder, as start:step:max in dBm."
+          },
+          "compression": {
+            "type": "number",
+            "description": "Override the compression target, dB."
+          },
+          "grid": {
+            "type": "string",
+            "description": "lp only: the Gamma grid to read."
+          },
+          "outGrid": {
+            "type": "string",
+            "description": "lpp only: where found terminations are written."
+          },
+          "algorithm": {
+            "type": "string",
+            "description": "An algorithm id for this run (reference optimizers lists them)."
+          },
+          "maxEvals": {
+            "type": "integer",
+            "description": "Evaluation limit for this run."
+          },
+          "time": {
+            "type": "string",
+            "description": "Wall-clock limit: seconds, or a number and s, ms, min or h."
+          },
+          "cost": {
+            "type": "string",
+            "description": "lsq or minimax."
+          },
+          "analyses": {
+            "type": "string",
+            "description": "goals (only the analyses a goal names) or all."
+          },
+          "parallel": {
+            "type": "integer",
+            "description": "How many evaluations may run at once."
+          },
+          "seed": {
+            "type": "integer",
+            "description": "Random seed, for a repeatable run."
+          },
+          "vars": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optimize only these of the file's opt=1 keys. A complex value is named by its parts: mag(ZL), phase(ZL)."
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Count only these of the file's enabled goals."
+          },
+          "corners": {
+            "type": "string",
+            "description": "all, none, or corner names separated by commas: meet every goal at the nominal and at each corner at once (one evaluation per corner per point). result.optimize.goals names each goal's binding corner."
+          },
+          "snap": {
+            "type": "boolean",
+            "description": "Snap integer, stepped and preferred values at the end and polish the rest."
+          },
+          "sensitivity": {
+            "type": "boolean",
+            "description": "Report each variable's sensitivity at the best point (n more evaluations)."
+          },
+          "showIterations": {
+            "type": "boolean",
+            "description": "Also return each iteration's state (result.optimize.perIteration) and send a progress notification per iteration. Default: the final result only."
+          },
+          "history": {
+            "type": "string",
+            "description": "A .npy for the opt history group alone."
+          },
+          "savePreset": {
+            "type": "string",
+            "description": "A .csch only: add the best values as a preset of this name. The only write to the design."
+          },
+          "trials": {
+            "type": "integer",
+            "description": "Trials to run; with autostop, the most it runs."
+          },
+          "sampling": {
+            "type": "string",
+            "description": "random, lhs or sobol."
+          },
+          "confidence": {
+            "type": "string",
+            "description": "The confidence of the yield interval, as a percent (95%)."
+          },
+          "nonconverged": {
+            "type": "string",
+            "description": "fail (a trial that does not evaluate counts as a fail) or warn (left out)."
+          },
+          "save": {
+            "type": "string",
+            "description": "scalars, all, a trial count, or auto: which trials keep their full results."
+          },
+          "process": {
+            "type": "string",
+            "description": "1 or 0: kit process draws on or off."
+          },
+          "mismatch": {
+            "type": "string",
+            "description": "1 or 0: kit mismatch draws on or off."
+          },
+          "sigmaScale": {
+            "type": "number",
+            "description": "Scales every kit sigma."
+          },
+          "contributions": {
+            "type": "boolean",
+            "description": "Also return what drives each goal's and measurement's spread."
+          },
+          "trial": {
+            "type": "integer",
+            "description": "Re-run only this trial and return what it drew and how it scored (result.yield.trial)."
+          },
+          "saveCorner": {
+            "type": "string",
+            "description": "A .csch only, with trial: add a statistical corner of this name naming that trial."
+          },
+          "target": {
+            "type": "string",
+            "description": "The yield to meet, as a percent (95%). Exit 3 below it."
+          },
+          "autostop": {
+            "type": "boolean",
+            "description": "Stop once the interval clears target either way (not with lhs)."
+          },
+          "mc": {
+            "type": "boolean",
+            "description": "A Monte Carlo (a yield, with a yield goal) at each corner instead of one evaluation; result.corners.yields."
+          },
+          "generate": {
+            "type": "string",
+            "description": "Return the corners a cross product makes instead of running, e.g. \"axis=tt,ss;temp=-40,25,85;Vdd=3.0,3.6\" (a kit axis by its name; temp; any variable or tunable key). Writes nothing."
+          },
+          "write": {
+            "type": "boolean",
+            "description": "With generate, a .csch only: append the generated corners after a history checkpoint."
+          },
+          "verify": {
+            "type": "integer",
+            "description": "Fresh trials the start and the best point are each verified on (default 1000)."
+          },
+          "width": {
+            "type": "number",
+            "description": "The smooth yield's logistic width, a fraction of each goal's scale (default 0.05)."
+          },
+          "surrogate": {
+            "type": "string",
+            "description": "none (default) or quadratic: score each candidate on a quadratic fit of its yield-goal margins and 10,000 virtual trials \u2014 fewer simulations with few statistical variables and smooth margins; the reported yield is still the simulated verification."
+          },
+          "design": {
+            "type": "string",
+            "description": "full2 (default; at most 10 factors), frac (fractional factorial), pb (Plackett-Burman: screen many factors in 12, 20 or 24 runs) or ccf (face-centred central composite: a quadratic model)."
+          },
+          "resolution": {
+            "type": "integer",
+            "description": "frac: 4 (default) or 5."
+          },
+          "factors": {
+            "type": "string",
+            "description": "opt (default: the opt=1 entries over their ranges) or stat (the stat=1 entries at nominal +- k sigma)."
+          },
+          "levels": {
+            "type": "string",
+            "description": "range (opt factors) or sigma:k (stat factors; default sigma:1)."
+          },
+          "centre": {
+            "type": "integer",
+            "description": "Centre points added (default 1) \u2014 the curvature check."
+          },
+          "responses": {
+            "type": "string",
+            "description": "goals (default: the goals the factors are for) or all (every enabled goal). Every scalar measure is a response."
+          },
+          "optimum": {
+            "type": "boolean",
+            "description": "factors=opt: search the fitted model for the goals' best point inside the ranges, then confirm it by one simulation \u2014 result.doe.optimum gives predicted vs simulated per goal."
+          },
+          "setup": {
+            "type": "string",
+            "description": "Which of a .c3d's embedded setups to run, by name. Needed when it embeds several; explain lists them."
+          },
+          "bands": {
+            "type": "string",
+            "description": "Run a .c3d's band sweep, by name: one setup per band made from its template (each at that SAR frequency), then the table of psSAR1g and psSAR10g at the rated power beside the reference values."
+          },
+          "force": {
+            "type": "boolean",
+            "description": "Start a Palace run whose memory estimate is past 150 % of this machine's, which is otherwise refused."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "The workspace this run is on behalf of. For em, the .cws paths resolve against (default: the nearest one above the .cem). For a loose .csch kept outside any workspace folder, where a cell reference that names nothing is looked for."
+          },
+          "solver": {
+            "type": "string",
+            "description": "A 3D setup's solver for this run only: palace, openems, emerge, both or compare, or a comma list of solvers to compare (palace,openems). Default: the .cem's Solver3D."
+          },
+          "reference": {
+            "type": "string",
+            "description": "With a solver list or compare: the solver every other one is compared against. Default: Palace when it is compared, else the first."
+          },
+          "device": {
+            "type": "string",
+            "description": "Where Palace and EMerge solve: auto (default), cpu or gpu. For Palace, auto is the CPU; gpu needs a Palace built with GPU support and runs one process per GPU it finds, and one that cannot is refused before meshing ('solver' with capability=gpu asks first). For EMerge, auto uses its GPU sparse solver for a driven problem large enough to be faster on it and solves a sweep again on the CPU if the GPU's does not converge; eigenmode runs always solve on the CPU. 'solver' says whether EMerge's GPU solving is enabled."
+          },
+          "memoryLimitGB": {
+            "type": "number",
+            "description": "A 3D run's memory ceiling for its solver and mesher processes, GB, below this machine's memory. A process reaching it is stopped and the run refused, writing nothing. Default: this machine's memory; a run started with force past its size check keeps none."
+          },
+          "component": {
+            "type": "string",
+            "description": "Extract one built-in component's drawn part instead of a .cem: its type and parameters as on a .cnl instance line, e.g. \"SPIRAL N=3 W=10 um S=8 um Din=100 um\". Port n is terminal n. Needs output."
+          }
+        },
+        "required": [
+          "analysis"
+        ]
+      }
+    },
+    {
+      "name": "check",
+      "description": "Validate a workspace, a cell folder or one document. Runs no analysis and writes nothing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "A workspace, a cell folder, or one .csch .csym .clay .ctech .cem .cnl .wasm."
+          },
+          "recursive": {
+            "type": "boolean",
+            "description": "Descend a plain folder. A workspace always descends."
+          },
+          "severity": {
+            "type": "string",
+            "description": "What decides the exit code: warning or error. Default error; warnings are reported either way."
+          },
+          "summary": {
+            "type": "boolean",
+            "description": "Report the notes as counts by severity instead of in full. Every warning and error still travels; only the informational notes are collapsed."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "The workspace a loose .csch (kept outside any workspace folder) is read from: a cell reference that names nothing is looked for there. Ignored for a document inside a workspace."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "explain",
+      "description": "Report what circuitRF resolved a document to, and the walk it took. Runs no analysis and writes nothing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The document to explain."
+          },
+          "set": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Override a global variable, as name=expr. Applied before elaboration."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "The workspace a loose .csch (kept outside any workspace folder) is read from: a cell reference that names nothing is looked for there. Ignored for a document inside a workspace."
+          },
+          "expr": {
+            "type": "string",
+            "description": "Evaluate an expression in the design's resolved scope."
+          },
+          "analysis": {
+            "type": "string",
+            "description": "Report the analysis chains. A name asks about that one; an empty string asks about all of them."
+          },
+          "ref": {
+            "type": "string",
+            "description": "What a relative cell reference resolves to from this document."
+          },
+          "cells": {
+            "type": "boolean",
+            "description": "List the cells and, for each, which file each view resolves to and in what state."
+          },
+          "layers": {
+            "type": "boolean",
+            "description": "List the layers of the resolved technology, with how many shapes the document draws on each."
+          },
+          "extents": {
+            "type": "boolean",
+            "description": "The document's bounding box, in base SI with its unit and scale \u2014 what render --fit frames on. Each box also comes back as a `window` string in the spelling render --window takes, whole document and per layer, so no conversion is needed to frame one."
+          },
+          "footprints": {
+            "type": "boolean",
+            "description": "Per component of a schematic: the footprint it states, what that resolved to, how many pads against how many ports, and \u2014 for a built-in case size \u2014 the technology the land pattern would be generated against."
+          },
+          "tunables": {
+            "type": "boolean",
+            "description": "Every value of a schematic or netlist that can be tuned or optimized, at any depth, with its key (R1.R, Wline, DUT:R3.R), value, default range and whether Push can write it; and the keys the tuning setup names that resolve to nothing."
+          },
+          "materials": {
+            "type": "boolean",
+            "description": "A 3D setup's (.c3d's or .cem's) materials as its solver receives them; a frequency-dependent one (a tissue, a phantom liquid) with the frequency it was evaluated at, the sweep's centre."
+          },
+          "all": {
+            "type": "boolean",
+            "description": "Only with cells: include generated cells, which are hidden by default. On its own it is refused."
+          },
+          "view": {
+            "type": "string",
+            "description": "Which view of a cell folder: schematic, symbol or layout. Spelled as render spells it."
+          },
+          "setup": {
+            "type": "string",
+            "description": "Which of a 3D view's (.c3d's) embedded setups to explain, by name. Needed when it embeds several."
+          },
+          "device": {
+            "type": "string",
+            "description": "A 3D setup's report as a run with this device would see it: auto (default), cpu or gpu."
+          },
+          "memoryLimitGB": {
+            "type": "number",
+            "description": "A 3D setup's report with the memory ceiling a run given this limit (GB) would keep."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "create",
+      "description": "Create a correct initial document \u2014 a workspace, or a cell folder with its view files.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "string",
+            "enum": [
+              "workspace",
+              "cell"
+            ],
+            "description": "What to create. workspace: A workspace, with a technology copied in. cell: A cell folder and one empty-but-valid file per view."
+          },
+          "path": {
+            "type": "string",
+            "description": "The workspace directory, or its parent when name is given."
+          },
+          "name": {
+            "type": "string",
+            "description": "The workspace name."
+          },
+          "tech": {
+            "type": "string",
+            "description": "A technology id, or none. Default: the one the New Workspace dialog pre-selects."
+          },
+          "lengthUnit": {
+            "type": "string",
+            "description": "um, mm or mil: the copied technology's display unit. Default: the technology's own."
+          },
+          "vendorLibrary": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "<name>=<folder>: a vendor part library to reference from the start. None by default."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "The workspace the cell is created in."
+          },
+          "views": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Which views to create: schematic, symbol, layout. Default schematic."
+          }
+        },
+        "required": [
+          "what"
+        ]
+      }
+    },
+    {
+      "name": "render",
+      "description": "Draw a schematic, a symbol, a layout, a data display, or a 3D EM setup's model as a picture: .svg, .pdf or .png. The document kind comes from the path. Ask explain --extents and --layers first if you need a window or a layer name. A .c3d's field plot is drawn with field; listFields says which plots it holds and whether their data is there.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The .csch .csym .clay .cdd, 3D .cem or .c3d, a cell folder, or a workspace with cell."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "The workspace a loose .csch (kept outside any workspace folder) is read from: a cell reference that names nothing is looked for there. Ignored for a document inside a workspace."
+          },
+          "output": {
+            "type": "string",
+            "description": "Required, except with listFields. Where the picture is written; its extension picks the format: .svg, .pdf or .png."
+          },
+          "format": {
+            "type": "string",
+            "description": "Override the format the extension implies: svg, pdf or png."
+          },
+          "view": {
+            "type": "string",
+            "description": "Which view of a cell folder: schematic, symbol or layout. More than one is refused, not ordered."
+          },
+          "cell": {
+            "type": "string",
+            "description": "Which cell, when the path is a workspace."
+          },
+          "fit": {
+            "type": "boolean",
+            "description": "Frame the whole document. The default."
+          },
+          "window": {
+            "type": "string",
+            "description": "An explicit world rectangle, x0,y0,x1,y1. ON A LAYOUT EVERY COORDINATE CARRIES AN SI UNIT, zero included (0um,0um,500um,300um): a bare number is refused, because DBU, um and mm are three plausible pictures. A schematic or a symbol takes bare design units."
+          },
+          "center": {
+            "type": "string",
+            "description": "The centre of the window, x,y. Same unit rule. Needs span."
+          },
+          "span": {
+            "type": "string",
+            "description": "The width of the window; the height follows the output aspect. Same unit rule."
+          },
+          "margin": {
+            "type": "number",
+            "description": "Fraction of the page left around a fit. 0 to 0.45."
+          },
+          "size": {
+            "type": "string",
+            "description": "Output size as WxH. Device pixels for png, points for svg and pdf. Default 1600x1200."
+          },
+          "scale": {
+            "type": "number",
+            "description": "png only: raster multiplier. Refused on a vector format, and refused together with dpi."
+          },
+          "dpi": {
+            "type": "number",
+            "description": "png only: the same multiplier spelled relative to 96 dpi."
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Layout only: draw only these layers. An undefined name is refused \u2014 ask explain --layers."
+          },
+          "hideLayers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Layout only: draw everything but these. Refused together with layers."
+          },
+          "fitLayers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Layout only: frame the fit on these layers and draw everything. A fit already frames only what is DRAWN, so hiding a layer removes it from the framing too; this narrows the framing without narrowing the picture \u2014 an imported board's drill map sits far outside the board and shrinks it to a fraction of the frame. Refused with window or center/span, which state the frame outright."
+          },
+          "layerColors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Layout only: how a layer DRAWS, for this render only \u2014 {\"Top Copper\": \"#e04030\"}. Nothing is written to the technology. #rgb, #rrggbb or #rrggbbaa; the eight-digit form sets the layer's fill opacity, which is the alpha the renderer paints through. Use it when an import gave several layers near-identical colours and an overlay is unreadable. The layer report in the result carries each layer's colour as drawn."
+          },
+          "detail": {
+            "type": "string",
+            "description": "full (default: every level-of-detail tier off, what is stored is what is drawn), screen (the tiers as a canvas engages them), or a pixel budget. A vector file is several times larger at full."
+          },
+          "theme": {
+            "type": "string",
+            "description": "A colour theme name, or a .ccolor file. Default: the workspace's own, else the shipped one."
+          },
+          "variant": {
+            "type": "string",
+            "description": "light or dark. Default light."
+          },
+          "background": {
+            "type": "string",
+            "description": "opaque or transparent. Default opaque."
+          },
+          "grid": {
+            "type": "boolean",
+            "description": "Draw the grid. Off by default, as every export is."
+          },
+          "noRulers": {
+            "type": "boolean",
+            "description": "Leave the rulers out. They are on by default because a ruler is in the document."
+          },
+          "outlineText": {
+            "type": "boolean",
+            "description": "svg only: write the text as glyph outlines instead of live text, so a viewer or importer without IBM Plex Sans draws the letters circuitRF drew rather than substituting a font. The text is no longer editable as text. Refused on png and pdf."
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": ".cdd only: a result file to bind. The first binds the document's own selected source. A .cdd whose sources do not resolve is a refusal, not an empty plot."
+          },
+          "tab": {
+            "type": "string",
+            "description": ".cdd only: which tab, by name or by number."
+          },
+          "plot": {
+            "type": "integer",
+            "description": ".cdd only: which plot on that tab, from 1."
+          },
+          "allTabs": {
+            "type": "boolean",
+            "description": ".cdd only: every tab, one page each. pdf only."
+          },
+          "section": {
+            "type": "string",
+            "description": "3D .cem or .c3d only: a section through the model \u2014 z=<length> (the XY plane at that height), xz@y=<length> or yz@x=<length>. EVERY LENGTH CARRIES AN SI UNIT (z=35um); a bare number is refused. A solid is drawn where its bottom <= plane < its top, so z at the top of the copper shows the layer above it."
+          },
+          "iso": {
+            "type": "boolean",
+            "description": "3D .cem or .c3d only: an isometric outline \u2014 silhouettes and sharp edges, with no hidden-line removal. Refused together with section."
+          },
+          "axes": {
+            "type": "boolean",
+            "description": "3D .cem or .c3d only: the 3D view's axis indicator in the picture's bottom-left corner."
+          },
+          "scaleBar": {
+            "type": "boolean",
+            "description": "3D .cem or .c3d section only: the 3D view's scale bar in the bottom-right corner, in the view's display unit. Refused with iso, which has no one scale."
+          },
+          "field": {
+            "type": "string",
+            "description": ".c3d only: draw this field plot (by exact name) over the section it cuts. A clip-plane plot IS a section, so leave section out; a different one is refused. The plot's run, solution and quantity must exist: a missing one is refused with the reason, never replaced by the nearest. A temperature plot paints each bond wire from its own T(s) and ranges the true minimum to maximum. Surfaces and faces plots are not drawn headlessly yet. A hidden plot draws the same."
+          },
+          "listFields": {
+            "type": "boolean",
+            "description": ".c3d only: list its field plots \u2014 setup, solution, quantity, where, and whether the data is there (the reason when not). Draws nothing and takes no output."
+          },
+          "phase": {
+            "type": "number",
+            "description": "With field: the instant of the cycle to draw, degrees (default 0). Only for a plot reading a quantity instantaneously; refused otherwise."
+          },
+          "mip": {
+            "type": "string",
+            "description": "With field: x, y or z. A SAR plot drawn as its maximum-intensity projection along that axis: each point shows the largest SAR on the line through it, on a plane through the middle of the tissue. Refused for any quantity but SAR; a plot whose own Mip is on is drawn so without it."
+          },
+          "noLegend": {
+            "type": "boolean",
+            "description": "With field: leave the field's legend off."
+          },
+          "noThin": {
+            "type": "boolean",
+            "description": "With field: draw every slice triangle in an svg or pdf, however many. By default a vector slice above 50,000 triangles merges neighbours of one colour step, and the result says how many it drew them as."
+          },
+          "labels": {
+            "type": "boolean",
+            "description": "With field: write each solid's material inside it, where it fits."
+          },
+          "tight": {
+            "type": "boolean",
+            "description": "With field: crop the page to the section (the width kept, the height following it), the legend inset in its corner, no caption, and no margin unless margin says otherwise."
+          },
+          "setup": {
+            "type": "string",
+            "description": ".c3d only: which of its embedded setups the picture is drawn through (its air box and problem), by name. Needed when it embeds several."
+          },
+          "attachImage": {
+            "type": "boolean",
+            "description": "Return the rendered file itself in the result, as well as writing it. Off by default. The file is written either way, and its path is always in outputs. If the written file exceeds 4 MB the result carries the PATH and no image, plus a warning naming the size and what to narrow (--detail screen, a window, fewer layers, or png instead of svg) \u2014 the call still succeeds and is not retried for you."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "netlist",
+      "description": "Extract the .cnl netlist a schematic simulates as \u2014 the same extraction Simulate performs, byte for byte. Without output the netlist comes back as text. Every run analysis also takes a .csch directly and extracts in memory; this is for reading what it will run, and for checking your own authoring against a known-good one. Given a .clay it PROJECTS the board instead: a board netlist, a placement table and a bill of materials, from one reading of the artwork, so the three cannot disagree. With toSchematic it runs the other way: a .cnl you wrote becomes a readable drawn .csch.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "A .csch, a cell folder, or a workspace with cell \u2014 or a .clay, with at least one of ipc/placement/bom \u2014 or a .cnl, with toSchematic."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "The workspace a loose .csch (kept outside any workspace folder) is read from: a cell reference that names nothing is looked for there. Ignored for a document inside a workspace."
+          },
+          "output": {
+            "type": "string",
+            "description": "Where the .cnl is written. Without it the text comes back in the result."
+          },
+          "cell": {
+            "type": "string",
+            "description": "Which cell, when the path is a workspace."
+          },
+          "toSchematic": {
+            "type": "boolean",
+            "description": "The other direction: path is a .cnl, and the result is a DRAWN schematic (.csch) \u2014 the signal path left to right with the ports at its ends, shunt elements dropped below, a ground symbol on every terminal on net 0, orthogonal wires, and every net labelled with its netlist name. It extracts back to the same instances, nets and values. Refused, with every cause named, for a netlist that defines cells or uses a type with no schematic symbol. output, when given, must end in .csch."
+          },
+          "ipc": {
+            "type": "string",
+            "description": "Board only. Where the board netlist (IPC-D-356) is written \u2014 one record per pad and per via that carries a net."
+          },
+          "placement": {
+            "type": "string",
+            "description": "Board only. Where the placement table is written \u2014 a centroid, a rotation and a side per reference designator."
+          },
+          "bom": {
+            "type": "string",
+            "description": "Board only. Where the bill of materials is written \u2014 the value, footprint and type each placement resolves to. More than one of the three in a run is encouraged: they come from one projection."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "read",
+      "description": "Read a file back: a result file as cubes, or one of circuitRF's own documents as its own text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "A .npy or Touchstone (.sNp) result, or a .cws .csch .csym .clay .ctech .cem .cnl .cdd document. A cell folder or a workspace is refused \u2014 check and explain answer what is IN one; an interchange file is refused and names convert; a .wasm assembly-rule module is compiled, not text."
+          },
+          "only": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Narrow the result to these cube names."
+          },
+          "group": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Narrow the result to these group names."
+          },
+          "at": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Pick one point per axis, as axis=value with the axis's own unit (freq=2GHz). Nearest grid point unless interp is set; the result says which point it returned."
+          },
+          "range": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Keep a band of an axis, as axis=lo:hi with units (freq=1GHz:3GHz)."
+          },
+          "interp": {
+            "type": "boolean",
+            "description": "Make every 'at' interpolate between the bracketing grid points instead of snapping to the nearest. Returns a number the run did not compute, which is why it is never the default."
+          },
+          "result": {
+            "type": "string",
+            "description": "full (default: the values) or summary (the shape, units and extents, and no values). The shape comes back either way."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "solver",
+      "description": "Which external 3D solvers (Palace, Gmsh, openEMS, EMerge) are installed here and what each build can do: driven solves, wave ports, eigenmode solves, and with capability=gpu whether Palace solves on a GPU and how many it finds; for EMerge, its sparse-solver tier and whether GPU solving is enabled, with the command that enables it. Ask before writing a 3D setup that needs one. Reads no file and writes nothing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "capability": {
+            "type": "string",
+            "description": "gpu: also ask whether Palace solves on a GPU (a one-element solve, so only when asked)."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "reference",
+      "description": "What may be written in circuitRF's documents: the reference pages, the generated catalogue of every netlist primitive (start from 'component-index'), and the technologies and materials that ship with circuitRF. No arguments lists the topics and their sizes. Reads no file and writes nothing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "Which topic. Omit for the list. 'component-index' lists every primitive in a line each; 'technologies' and 'shipped-materials' are what ships."
+          },
+          "type": {
+            "type": "string",
+            "description": "With topic 'components', one primitive's .cnl type token \u2014 MLIN, SDD, FET_Statz. With 'analyses', one type= token; with 'technologies', one technology id."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "batch",
+      "description": "The safety net under a change you are about to make. Open a batch BEFORE your first modification and say what you intend in one line: circuitRF keeps a restore point of the workspace as it is now, so the designer can undo everything you do in one action. Close it when you are done. 'state' reports whether a history is being kept here and returns the rules you are expected to follow.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "open",
+              "close",
+              "state"
+            ],
+            "description": "open before your first modification; close when done; state to ask."
+          },
+          "path": {
+            "type": "string",
+            "description": "The workspace folder."
+          },
+          "intent": {
+            "type": "string",
+            "description": "With 'open': one line saying what you are about to change, in your own words. It is the label the designer reads in their restore-point list."
+          }
+        },
+        "required": [
+          "action",
+          "path"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+﻿; netlist.cnl — generated from TestBench "Inductor.csch" at 2026-12-03T14:47:01.3971087Z
+
+Port:Term1  n1  0  Num=1  Z=50 Ohm
+Port:Term2  n2  0  Num=2  Z=50 Ohm
+SPIRAL:SPL1  n1  n2  N=1.5  W=12 um  S=6 um  Din=18 um  Sigma=37700000  T=1E-06  H=0.000101  ErSub=11.822772277227722  Hb=8.499999999999999E-07  Erb=3.4676616915422875
+
+analysis SP1 type=sparam start="1" startUnit=GHz stop="150" stopUnit=GHz step="100" stepUnit=MHz

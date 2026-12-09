@@ -1,0 +1,48 @@
+{
+  "FormatVersion": 1,
+  "Name": "Inductor",
+  "LayoutRef": "Inductor/layout/Inductor.clay",
+  "Frequency": {
+    "StartExpr": "1",
+    "StopExpr": "150",
+    "StepExpr": "",
+    "NumPoints": 210,
+    "Mode": "PointCount",
+    "Kind": "Linear",
+    "StartUnit": "GHz",
+    "StopUnit": "GHz",
+    "StepUnit": "Hz"
+  },
+  "Port1Z0Real": 50,
+  "Port1Z0Imag": 0,
+  "Port2Z0Real": 50,
+  "Port2Z0Imag": 0,
+  "Mesh": {
+    "MinCellsAcrossWidth": 6,
+    "EdgeCells": 3,
+    "EdgeFractionOfWidth": 0.03,
+    "EdgeGrowthRatio": 1.7,
+    "TruncationHeights": 20,
+    "TruncationTailCells": 12
+  },
+  "DispersionCorrection": true,
+  "ConductorThicknessCorrection": true,
+  "ComponentPortsExpanded": true,
+  "PlanarMesh": {
+    "Auto": false,
+    "CellsPerWavelength": 30,
+    "EdgeMesh": true,
+    "EdgeCells": 3
+  },
+  "Palace": {
+    "Quality": "Draft",
+    "SaveFieldsGHz": []
+  },
+  "OpenEms": {
+    "SaveFieldsGHz": []
+  },
+  "EMerge": {
+    "Quality": "Draft",
+    "SaveFieldsGHz": []
+  }
+}

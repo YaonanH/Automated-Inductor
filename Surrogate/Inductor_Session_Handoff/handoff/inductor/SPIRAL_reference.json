@@ -1,0 +1,105 @@
+{
+  "circuitrf": {
+    "version": "1.6.0",
+    "verb": "reference"
+  },
+  "input": {},
+  "status": "ok",
+  "exitCode": 0,
+  "outputs": [],
+  "diagnostics": [],
+  "result": {
+    "reference": {
+      "components": [
+        {
+          "type": "SPIRAL",
+          "simulatable": true,
+          "placeable": true,
+          "nets": {
+            "count": 2
+          },
+          "ports": {
+            "count": 2,
+            "names": [
+              "1",
+              "2"
+            ],
+            "orderNote": "Not interchangeable in the drawn part: terminal 1 is the outer end and terminal 2 the inner end, brought out over the turns on the bridge metal. The model itself is symmetric."
+          },
+          "symbols": [
+            {
+              "kind": "Spiral",
+              "displayName": "SPIRAL",
+              "category": "Mmic",
+              "searchTerms": [
+                "SPIRAL",
+                "spiral",
+                "spiral inductor",
+                "square spiral",
+                "inductor",
+                "coil",
+                "MMIC",
+                "Wheeler"
+              ],
+              "ports": {
+                "count": 2,
+                "names": [
+                  "1",
+                  "2"
+                ],
+                "orderNote": "Not interchangeable in the drawn part: terminal 1 is the outer end and terminal 2 the inner end, brought out over the turns on the bridge metal. The model itself is symmetric."
+              },
+              "parameters": [
+                {
+                  "name": "N",
+                  "expression": "2.5",
+                  "unit": "",
+                  "dimension": "None",
+                  "showOnSchematic": true,
+                  "meaning": "Turns. The layout draws whole quarter turns, and the inductance is summed over exactly the coil it draws \u2014 an estimate."
+                },
+                {
+                  "name": "W",
+                  "expression": "10",
+                  "unit": "\u00b5m",
+                  "dimension": "Length",
+                  "showOnSchematic": true,
+                  "meaning": "Trace width."
+                },
+                {
+                  "name": "S",
+                  "expression": "10",
+                  "unit": "\u00b5m",
+                  "dimension": "Length",
+                  "showOnSchematic": false,
+                  "meaning": "Spacing between turns."
+                },
+                {
+                  "name": "Din",
+                  "expression": "100",
+                  "unit": "\u00b5m",
+                  "dimension": "Length",
+                  "showOnSchematic": false,
+                  "meaning": "Inner clear opening across the first pair of sides."
+                }
+              ],
+              "pins": [
+                {
+                  "name": "1",
+                  "x": -200,
+                  "y": 0
+                },
+                {
+                  "name": "2",
+                  "x": 200,
+                  "y": 0
+                }
+              ],
+              "validity": "AN ESTIMATE. L by partial-inductance summation (Greenhouse 1974) over the drawn coil, its escape and its pad, with their images in the ground plane under the substrate; each conductor is a line on its centre, with no current crowding. Against a coarse planar EM extraction of the default 2.5-turn coil on the shipped GaAs it read 13 % low (1.50 against 1.72 nH); the EM's zero-thickness sheet accounts for about half of that. R from the drawn trace length with skin effect; trace-to-ground and crossing capacitance as parallel plates. For a value to rely on, EM-extract the drawn coil: circuitrf em --component."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
