@@ -90,10 +90,17 @@ class BestValidationWeights(tf.keras.callbacks.Callback):
         self.error = float("inf")
         self.epoch = 0
         self.weights = None
+        self.history = []
 
     def on_epoch_end(self, epoch, logs=None):
         predicted = self.model(self.features, training=False).numpy()
         error = complex_rmse(predicted * self.target_scale + self.target_mean, self.expected)
+        train_error = np.sqrt(logs["complex_s_mse"])
+        self.history.append({
+            "epoch": epoch + 1,
+            "train_complex_s_rmse": float(train_error) if np.isfinite(train_error) else None,
+            "validation_complex_s_rmse": error if np.isfinite(error) else None,
+        })
         if error < self.error:
             self.error = error
             self.epoch = epoch + 1
@@ -136,7 +143,14 @@ def train_data(data, metadata, epochs: int, batch_size: int, seed: int,
     with tf.device(device):
         model = build_mlp(len(feature_names))
         optimizer = tf.keras.optimizers.Adam(learning_rate=learning_rate)
-        model.compile(optimizer=optimizer, loss="mse")
+        target_scale = tf.constant(y_scale, dtype=tf.float32)
+
+        def complex_s_mse(y_true, y_pred):
+            error = (y_pred - y_true) * target_scale
+            # Each complex entry contributes the sum of its two squared components.
+            return 2 * tf.reduce_mean(tf.square(error), axis=-1)
+
+        model.compile(optimizer=optimizer, loss="mse", metrics=[complex_s_mse])
         model.fit(features["train"], targets, batch_size=batch_size, epochs=epochs,
                   shuffle=True, callbacks=[best], verbose=0)
         if best.weights is None:
@@ -158,12 +172,17 @@ def train_data(data, metadata, epochs: int, batch_size: int, seed: int,
         "designs": {split: len(np.unique(x[:, :-1], axis=0)) for split, (x, _) in data.items()},
         "rows": {split: len(x) for split, (x, _) in data.items()},
     }
+    if plot_dir is not None:
+        from plot_s import save_learning_curve, save_test_summary
+
+        save_learning_curve(best.history, best.epoch, plot_dir / "learning_curve.png")
+        save_test_summary(metrics, plot_dir / "test_summary.png")
     return model, {
         "tensorflow_version": tf.__version__,
         "feature_names": list(feature_names), "s_columns": list(S_COLUMNS),
         "x_mean": x_mean.tolist(), "x_scale": x_scale.tolist(),
         "y_mean": y_mean.tolist(), "y_scale": y_scale.tolist(),
-        "metadata": metadata, "metrics": metrics,
+        "metadata": metadata, "metrics": metrics, "history": best.history,
     }
 
 
@@ -216,7 +235,7 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=256)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--device", choices=("auto", "cpu", "gpu", "cuda"), default="auto")
-    parser.add_argument("--plot-dir", type=Path, help="Save an EM-vs-MLP plot for each test geometry.")
+    parser.add_argument("--plot-dir", type=Path, help="Save learning curves, a test summary, and comparisons.")
     args = parser.parse_args()
     try:
         if args.output.suffix != ".h5":

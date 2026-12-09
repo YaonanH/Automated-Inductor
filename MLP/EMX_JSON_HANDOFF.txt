@@ -1,0 +1,74 @@
+JSON handoff for the 90 GHz EMX inductor archive
+
+Task
+
+Audit the EMX .s2p files on the university server and prepare any JSON needed
+to run the MLP. Keep the raw archive on the server and preserve its filenames.
+
+Run the EMX audit
+
+From the folder containing python_automation/, run:
+
+    python MLP/run_emx.py --folder python_automation/dataset --prepare-only
+
+The audit uses NumPy and Python's SQLite support. The runner automatically
+writes emx_run/manifest.json. It builds emx_run/emx.sqlite when the archive
+passes the checks. If it reports missing or unusable cases, review the
+manifest it wrote.
+
+The archive uses names like ind_grid90g001_w6p00u_din80p00u.s2p. A retry
+adds _retry1 after the case ID. Dimension fields may use p or a literal
+decimal point. There are 256 planned cases, with width varying fastest on
+a 16 x 16 grid. For case n, width in micrometres is 6 + 4*((n-1) % 16)/15
+and inner diameter is 80 + 40*((n-1) // 16)/15, rounded to two decimals.
+
+The observed option line is #Hz S RI R 50. The nine columns are frequency
+in Hz followed by the real/imaginary pairs for S11, S21, S12, and S22.
+Check finite values, increasing frequency, a shared sweep grid, and coverage
+of 90 GHz. Record whether 90 GHz is sampled exactly or bracketed. The runner
+assigns whole geometries using seed 42 on the planned 256 case IDs, with
+192 train, 32 validation, and 32 test geometries in the complete grid.
+
+Review the audit summary
+
+Report missing case IDs, malformed files, geometry mismatches, conflicting
+retries, and differing frequency grids. The earlier handoff listed these
+missing IDs: 169, 177, 185, 186, 194, 202, 208, 252, 254. Check the current
+archive because those cases may have arrived since the handoff.
+
+Create selections.json only if valid copies of a case disagree
+
+Use the solver job record or another verified source to choose the correct
+copy. Identical retries are resolved automatically. If evidence is insufficient,
+report which case and files need review.
+
+Save the reviewed choices to emx_run/selections.json as one JSON object.
+Use case ID strings as keys and exact archived basenames as values. For example,
+if this exact file exists and has been verified for case 169:
+
+    {"169": "ind_grid90g169_retry1_w8p13u_din106p67u.s2p"}
+
+Then rerun the audit with the selected copies:
+
+    python MLP/run_emx.py --folder python_automation/dataset --prepare-only --selections emx_run/selections.json
+
+If the user chooses to proceed with absent case IDs, add --allow-missing.
+Unusable files and inconsistent frequency grids still require review.
+
+Deliverables
+
+Return the path to the generated manifest.json and a short summary of the
+usable, missing, and unresolved cases. Include selections.json if reviewed
+conflicts required it. The user can then rerun the approved command without
+--prepare-only to train using TensorFlow 2.4.1.
+
+If the user specifically chooses the generic folder importer
+
+The generic command python MLP/dataset.py import-folder uses a different
+input file, designs.json. Place it next to the .s2p files. It contains a
+dataset name, optional shared port_order, technology, solver, and provenance,
+and a designs object keyed by exact filename. Each design needs turns,
+width_um, spacing_um, inner_opening_um, and split. Split values are train,
+validation, or test. Take these values from verified design records. The EMX
+filenames carry width and inner diameter, so use run_emx.py for this archive
+unless the additional generic fields are supplied.

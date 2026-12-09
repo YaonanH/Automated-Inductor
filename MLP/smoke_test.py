@@ -100,7 +100,13 @@ def main() -> None:
         per_parameter = np.sqrt(np.mean(np.abs(prediction - as_complex(y_test)) ** 2, axis=0))
         np.testing.assert_allclose(per_parameter.ravel(), list(metrics["test_complex_s_rmse_by_parameter"].values()))
         assert metrics["optimizer"] == "Adam" and metrics["optimizer_steps"] == 4
-        for png in (raw_plot, plots / "test-001.png"):
+        history = checkpoint["history"]
+        assert [row["epoch"] for row in history] == [1, 2]
+        assert all(np.isfinite(row["train_complex_s_rmse"]) for row in history)
+        validation = [row["validation_complex_s_rmse"] for row in history]
+        assert metrics["best_epoch"] == np.argmin(validation) + 1
+        np.testing.assert_allclose(metrics["validation_complex_s_rmse"], min(validation))
+        for png in (raw_plot, plots / "test-001.png", plots / "learning_curve.png", plots / "test_summary.png"):
             assert png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
         print(f"TensorFlow {checkpoint['tensorflow_version']} smoke test passed for folder import, "
               "training, checkpoint reload, and held-out comparisons.")

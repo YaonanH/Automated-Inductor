@@ -16,6 +16,14 @@ Use `--prepare-only` for the audit and SQLite import without TensorFlow. If the 
 
 Training uses the full sweep and reports complex S-parameter RMSE overall, per S-parameter, and per test geometry. It reports a separate 90 GHz RMSE when the sweep contains an exact 90 GHz sample. A sweep that brackets 90 GHz is recorded as such. Confirm the physical port mapping against a known-good EMX run before interpreting port-specific results. Derived C, L, Q, and R require an agreed excitation and termination.
 
+After training, open these PNG files under `emx_run/plots/`.
+
+- `learning_curve.png` shows complex S-parameter RMSE by epoch and marks the selected validation epoch. Training error is collected during batch updates. Validation error is evaluated at the end of each epoch. Both use the original linear S-parameter scale.
+- `test_summary.png` shows held-out RMSE for each S-parameter and maps error by width and inner diameter. Each map point is a test geometry.
+- `test-001.png` and numbered files show predicted and reference magnitudes across frequency for individual test geometries.
+
+Epoch history is also saved in `mlp.h5.json`. Run training again to generate history for a new comparison and use a separate `--output-dir` to keep previous results together.
+
 To predict from the EMX checkpoint, give `predict_s()` rows in `[width_m, din_m, frequency_hz]` order. The generic workflow below covers other Touchstone datasets.
 
 ## Generic Touchstone workflow

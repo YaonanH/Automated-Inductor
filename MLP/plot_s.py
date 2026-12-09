@@ -7,6 +7,7 @@ import sqlite3
 
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
+from matplotlib.ticker import MaxNLocator
 import numpy as np
 
 from adapters import read_s2p
@@ -42,6 +43,62 @@ def save_s_plot(frequency_hz, reference, output: Path, title: str, prediction=No
     figure.suptitle(title)
     output.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(output, dpi=150)
+
+
+def save_learning_curve(history, best_epoch: int, output: Path) -> None:
+    epochs = [point["epoch"] for point in history]
+    train_errors = [point["train_complex_s_rmse"] for point in history]
+    validation_errors = [point["validation_complex_s_rmse"] for point in history]
+    best_error = validation_errors[best_epoch - 1]
+
+    figure = Figure(figsize=(7.5, 4.5), constrained_layout=True)
+    FigureCanvasAgg(figure)
+    axes = figure.add_subplot()
+    marker = "o" if len(epochs) < 8 else None
+    axes.plot(epochs, train_errors, color="#5261b4", label="Train (during updates)", marker=marker)
+    axes.plot(epochs, validation_errors, color="#00847e", label="Validation", marker=marker)
+    axes.scatter(best_epoch, best_error, color="#da6a32", zorder=3, label=f"Selected epoch {best_epoch}")
+    axes.set(title="Learning curve", xlabel="Epoch", ylabel="Complex S-parameter RMSE")
+    axes.xaxis.set_major_locator(MaxNLocator(integer=True))
+    axes.grid(axis="y", alpha=0.25)
+    axes.legend()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(output, dpi=160)
+
+
+def save_test_summary(metrics, output: Path) -> None:
+    by_parameter = metrics["test_complex_s_rmse_by_parameter"]
+    designs = metrics["test_by_design"]
+    has_geometry_map = bool(designs) and all({"width_m", "din_m"} <= item["geometry"].keys() for item in designs)
+    figure = Figure(figsize=(10.5 if has_geometry_map else 5.2, 4.3), constrained_layout=True)
+    FigureCanvasAgg(figure)
+    axes = figure.add_subplot(1, 2 if has_geometry_map else 1, 1)
+    errors = list(by_parameter.values())
+    positions = np.arange(len(errors))
+    axes.barh(positions, errors, color="#5261b4")
+    axes.set_yticks(positions)
+    axes.set_yticklabels(list(by_parameter))
+    axes.invert_yaxis()
+    axes.set(xlim=(0, (max(errors) or 1) * 1.24), xlabel="Complex RMSE", title="By S-parameter")
+    for position, error in zip(positions, errors):
+        axes.annotate(f"{error:.3g}", (error, position), xytext=(5, 0), textcoords="offset points", va="center")
+    axes.set_axisbelow(True)
+    axes.grid(axis="x", alpha=0.25)
+
+    if has_geometry_map:
+        grid = figure.add_subplot(1, 2, 2)
+        design_errors = [item["complex_s_rmse"] for item in designs]
+        points = grid.scatter([item["geometry"]["width_m"] * 1e6 for item in designs],
+                              [item["geometry"]["din_m"] * 1e6 for item in designs],
+                              c=design_errors, cmap="viridis", vmin=0, vmax=max(design_errors) or 1,
+                              edgecolors="white", linewidths=0.6, s=60)
+        grid.set(title="By held-out geometry", xlabel="Width (µm)", ylabel="Inner diameter (µm)")
+        grid.set_axisbelow(True)
+        grid.grid(alpha=0.25)
+        figure.colorbar(points, ax=grid, label="Complex RMSE")
+    figure.suptitle(f"Test-set error   |   Overall complex RMSE {metrics['test_complex_s_rmse']:.3g}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(output, dpi=160)
 
 
 def plot_run(database: Path, run_id: str, output: Path) -> None:
